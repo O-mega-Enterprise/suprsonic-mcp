@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "suprsonic-mcp",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "display_name": "Suprsonic",
   "description": "Gives any AI agent dozens of capabilities through one connection. Search, scrape, enrich profiles, find emails, generate images, TTS, STT, messaging, and more.",
   "long_description": "Suprsonic is a unified agent API. One API key gives your AI agent dozens of capabilities, among them web search, scraping, screenshots, profile and company enrichment, email finding and verification, image and sound generation, text-to-speech, transcription, messaging, document and invoice extraction, file conversion, code execution and deep research. Zero provider signups, zero OAuth.",
@@ -50,6 +50,10 @@
       "description": "Find professional email addresses."
     },
     {
+      "name": "phones",
+      "description": "Find a person's direct phone numbers."
+    },
+    {
       "name": "images",
       "description": "Generate images from text prompts."
     },
@@ -79,11 +83,15 @@
     },
     {
       "name": "email-verify",
-      "description": "Check if an email is deliverable, catch-all, or disposable."
+      "description": "Check whether an email address takes mail, or is disposable."
+    },
+    {
+      "name": "phone-verify",
+      "description": "Check whether a phone number is valid and in service, its line type and carrier."
     },
     {
       "name": "transcribe",
-      "description": "Transcribe audio with speaker diarization and timestamps."
+      "description": "Transcribe audio, video or a YouTube video with speaker diarization and timestamps."
     },
     {
       "name": "invoice-parse",
@@ -99,7 +107,7 @@
     },
     {
       "name": "bg-remove",
-      "description": "Remove background from any image. Returns transparent PNG."
+      "description": "Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG."
     },
     {
       "name": "screenshot",

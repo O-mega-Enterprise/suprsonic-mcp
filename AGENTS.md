@@ -13,36 +13,38 @@ Inputs listed as optional can be left out: the API applies its own default. A ca
 <!-- BEGIN GENERATED: tools (scripts/generate_capability_artifacts.py, from apps/shared/data/unified-apis.json; edit the registry, never this table) -->
 | Tool | What it does | Inputs | Credits |
 |------|-------------|--------|---------|
-| search | Search the web with SERP, AI synthesis, or both | query; optional: num_results, country, freshness, mode | 1-3 |
-| scrape | Extract content from any URL as Markdown or HTML | url; optional: output, wait_for, timeout, mode | 1-5 |
+| search | Search the web with SERP, AI synthesis, or both | query; optional: num_results, country, page, language, location, freshness, vertical, ll, sort_by, page_token, mode | 1-3 |
+| scrape | Extract content from any URL as Markdown or HTML | url; optional: output, wait_for, timeout, main_content_only, max_age, mode | 1-5 |
 | profiles | Find and enrich professional profiles | optional: linkedin_url, first_name, last_name, company, include_image | 3 |
 | emails | Find professional email addresses | first_name, last_name, domain; optional: company | 2 |
-| images | Generate images from text prompts | prompt; optional: aspect_ratio | 3 |
+| phones | Find a person's direct phone numbers | optional: linkedin_url, first_name, last_name, domain, company | 30 |
+| images | Generate images from text prompts | prompt; optional: aspect_ratio, image_size | 1-5 |
 | tts | Convert text to speech audio | text; optional: voice_model, provider | 2 |
 | stt | Transcribe audio to text with timestamps | optional: audio_url, audio_base64, language | 2 |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | prompt; optional: duration_seconds, prompt_influence, output_format | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | to, message; optional: channel | 1 |
 | documents | Extract structured data from URLs or content | extraction_prompt; optional: url, content, schema | 3 |
 | companies | Enrich company data by domain | domain; optional: company_name | 3 |
-| email-verify | Check if an email is deliverable, catch-all, or disposable | email | 1 |
-| transcribe | Transcribe audio with speaker diarization and timestamps | audio_url; optional: language, speaker_labels | 3 |
+| email-verify | Check whether an email address takes mail, or is disposable | email | 1 |
+| phone-verify | Check whether a phone number is valid and in service, its line type and carrier | number; optional: country | 3 |
+| transcribe | Transcribe audio, video or a YouTube video with speaker diarization and timestamps | audio_url; optional: language, speaker_labels | 3 |
 | invoice-parse | Extract structured data from invoices and receipts | document_url | 3 |
 | subtitle | Generate SRT/VTT subtitles from audio or video | audio_url; optional: language, format | 2 |
 | file-convert | Convert documents, web pages, spreadsheets and images between formats | file_url, source_format; optional: target_format | 2 |
-| bg-remove | Remove background from any image. Returns transparent PNG. | image_url; optional: size | 2 |
+| bg-remove | Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG. | image_url; optional: size, format | 2 |
 | screenshot | Capture a rendered screenshot of any webpage | url; optional: width, height, format, full_page | 1 |
 | code-execute | Execute code in a secure sandbox with pre-configured environments | code; optional: language, timeout, template | 2 |
 | site-intel | Get comprehensive domain intelligence: WHOIS, DNS, SSL, tech stack, email security, hosting | domain; optional: mode | 1-2 |
 | research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | query; optional: depth, enrich_entities, include_analysis, synthesis, source_types, max_sources, freshness | 10-35 |
 | video-info | Extract video metadata, available formats, and thumbnail from any URL | url | 1 |
-| video-download | Download video from any URL and return a temporary download link | url; optional: quality, format | 2-3 |
+| video-download | Download video from any URL and return a temporary download link | optional: url, job_id, quality, format | 2-3 |
 | domains | Find domain names and the extensions that fit a business | optional: mode, company_name, description, company_id, purpose, search_options, query, domains, tlds, exact_extension, offset | 1-5 |
 <!-- END GENERATED: tools -->
 
 ## Authentication
 
-One Suprsonic API key (`omk_...`). Get a free key at: https://suprsonic.ai/app/api
-- Hosted server: send it as the header `Authorization: Bearer omk_...` (or `x-api-key: omk_...`)
+One Suprsonic API key (`omk_...`). Get your key at: https://suprsonic.ai/app/api (a new account starts with 25 free credits once its email is confirmed, no card; its first key is made when that page first opens)
+- Hosted server: a client that supports MCP sign-in (OAuth) needs only the URL; it signs the user in on the first tool call and receives a key of their account. Any other client sends the key as the header `Authorization: Bearer omk_...` (or `x-api-key: omk_...`)
 - Local server: set the environment variable `SUPRSONIC_API_KEY`
 
 ## Connecting

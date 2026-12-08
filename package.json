@@ -1,6 +1,6 @@
 {
   "name": "suprsonic-mcp",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "mcpName": "io.github.O-mega-Enterprise/suprsonic-mcp",
   "description": "Suprsonic MCP server. Gives any AI agent dozens of capabilities through one connection.",
   "license": "MIT",
@@ -44,6 +44,15 @@
     "ai-agent",
     "unified-api",
     "tools",
-    "model-context-protocol"
+    "model-context-protocol",
+    "serpapi",
+    "firecrawl",
+    "google-maps",
+    "web-scraping",
+    "email-verification",
+    "email-finder",
+    "company-enrichment",
+    "claude",
+    "cursor"
   ]
 }

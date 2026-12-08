@@ -7,7 +7,8 @@ MCP server for [Suprsonic](https://suprsonic.ai). Gives any AI agent dozens of c
 Connect to the hosted server, nothing to install:
 
 - URL: `https://suprsonic.ai/v1/mcp` (Streamable HTTP)
-- Header: `Authorization: Bearer omk_your_key` (or `x-api-key: omk_your_key`, for a client or gateway that keeps `Authorization` for its own sign-in)
+- Sign in: a client that supports MCP sign-in (OAuth), such as Claude, Claude Code, ChatGPT or VS Code, needs only the URL. On the first tool call it opens Suprsonic's sign-in; you allow it, and it receives a key of your account (listed on your API page as the app's name, where revoking it disconnects the app).
+- Or a header: `Authorization: Bearer omk_your_key` (or `x-api-key: omk_your_key`, for a client or gateway that keeps `Authorization` for its own sign-in)
 
 Or run the server on your own machine:
 
@@ -15,13 +16,23 @@ Or run the server on your own machine:
 SUPRSONIC_API_KEY=omk_your_key npx -y suprsonic-mcp
 ```
 
-Get your API key at [suprsonic.ai/app/api](https://suprsonic.ai/app/api). Both offer the same tools at the same prices. Listing the tools needs no key; a call without a valid key answers with the API's own error, which says where to get one.
+Get your API key at [suprsonic.ai/app/api](https://suprsonic.ai/app/api). Both offer the same tools at the same prices. Listing the tools needs no key; on the hosted server a call without a valid key answers HTTP 401 with the sign-in challenge of the MCP authorization spec, which starts the sign-in in a client that supports it and says which header to send in one that does not.
 
 The package is `suprsonic-mcp`. Earlier copies of this README named `@suprsonic/mcp`: that npm scope belongs to an unrelated company, so never install it.
 
 ## Hosted server
 
+### Claude (claude.ai, Desktop, mobile)
+
+In Claude, open **Customize > Connectors**, choose **Add custom connector** and enter `https://suprsonic.ai/v1/mcp`. The first time Claude uses a Suprsonic tool it shows **Connect**: sign in to Suprsonic, allow Claude, and the call goes on.
+
 ### Claude Code
+
+```bash
+claude mcp add --transport http suprsonic https://suprsonic.ai/v1/mcp
+```
+
+Then run `/mcp` in Claude Code and sign in to Suprsonic. Or skip the sign-in and pass your key:
 
 ```bash
 claude mcp add --transport http suprsonic https://suprsonic.ai/v1/mcp --header "Authorization: Bearer omk_your_key"
@@ -141,19 +152,21 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | scrape | Extract content from any URL as Markdown or HTML | 1-5 |
 | profiles | Find and enrich professional profiles | 3 |
 | emails | Find professional email addresses | 2 |
-| images | Generate images from text prompts | 3 |
+| phones | Find a person's direct phone numbers | 30 |
+| images | Generate images from text prompts | 1-5 |
 | tts | Convert text to speech audio | 2 |
 | stt | Transcribe audio to text with timestamps | 2 |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | 1 |
 | documents | Extract structured data from URLs or content | 3 |
 | companies | Enrich company data by domain | 3 |
-| email-verify | Check if an email is deliverable, catch-all, or disposable | 1 |
-| transcribe | Transcribe audio with speaker diarization and timestamps | 3 |
+| email-verify | Check whether an email address takes mail, or is disposable | 1 |
+| phone-verify | Check whether a phone number is valid and in service, its line type and carrier | 3 |
+| transcribe | Transcribe audio, video or a YouTube video with speaker diarization and timestamps | 3 |
 | invoice-parse | Extract structured data from invoices and receipts | 3 |
 | subtitle | Generate SRT/VTT subtitles from audio or video | 2 |
 | file-convert | Convert documents, web pages, spreadsheets and images between formats | 2 |
-| bg-remove | Remove background from any image. Returns transparent PNG. | 2 |
+| bg-remove | Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG. | 2 |
 | screenshot | Capture a rendered screenshot of any webpage | 1 |
 | code-execute | Execute code in a secure sandbox with pre-configured environments | 2 |
 | site-intel | Get comprehensive domain intelligence: WHOIS, DNS, SSL, tech stack, email security, hosting | 1-2 |
@@ -162,6 +175,12 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | video-download | Download video from any URL and return a temporary download link | 2-3 |
 | domains | Find domain names and the extensions that fit a business | 1-5 |
 <!-- END GENERATED: tools -->
+
+### Google Maps, Per-1,000 Prepaid Balance & 1-Line Drop-In APIs
+
+- **Google Maps & Verticals on `search`**: Pass `vertical: "maps"` (with optional `ll: "@lat,lng,13z"`), `vertical: "reviews"` (by `data_id` or `place_id`, paged with `page_token`), `vertical: "scholar"`, `vertical: "shopping"`, or `vertical: "news"`.
+- **Non-expiring `$25` prepaid balance**: Every MCP tool call is billed at Suprsonic's per-1,000 volume rate when your account holds a prepaid dollar balance (`$1-$5` scrape, `$3` Google search, `$6` Google Maps & email verification, `$7` site-intel, `$25` company enrichment, `$40` found work email), with failed calls free.
+- **1-Line REST Drop-Ins**: Existing SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs, and BuiltWith code runs unchanged by swapping the base URL at [suprsonic.ai/switch](https://suprsonic.ai/switch).
 
 ## Response Format
 
@@ -198,10 +217,10 @@ Every error is the same object. A capability that fails returns it as `error` in
     "type": "https://api.o-mega.ai/errors/insufficient-credits",
     "title": "Insufficient Suprsonic API credits",
     "status": 402,
-    "detail": "This call needs 2 credits and your Suprsonic account has 0 left of its 200 free credits a month, which refill on November 12. This is your Suprsonic credit balance, not a provider's.",
+    "detail": "This call needs 2 credits, and your Suprsonic account has used its 25 free credits: Suprsonic calls continue with the free 7-day Pro trial. This is your Suprsonic credit balance, not a provider's.",
     "is_retriable": false,
     "error_category": "billing",
-    "alternative_action": "Pro gives 2,000 credits a month, 10 times the free plan: choose it at https://suprsonic.ai/app/subscription, or wait until November 12."
+    "alternative_action": "Start the free Pro trial at https://suprsonic.ai/app/subscription: 300 credits for 7 days, then 2,000 a month at $29 unless you cancel (a card is needed, and nothing is charged until the trial ends)."
   }
 }
 ```

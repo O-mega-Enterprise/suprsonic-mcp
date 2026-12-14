@@ -16,7 +16,7 @@ Or run the server on your own machine:
 SUPRSONIC_API_KEY=omk_your_key npx -y suprsonic-mcp
 ```
 
-Get your API key at [suprsonic.ai/app/api](https://suprsonic.ai/app/api). Both offer the same tools at the same prices. Listing the tools needs no key; on the hosted server a call without a valid key answers HTTP 401 with the sign-in challenge of the MCP authorization spec, which starts the sign-in in a client that supports it and says which header to send in one that does not.
+Get your API key (25 free credits) at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=mcp-readme&utm_medium=github&utm_campaign=api_key). Credits are bought once, with no subscription, and never expire: [$9 for 500](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack), [$25 for 2,000](https://suprsonic.ai/get-api-key?buy_pack=builder_2000&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack), or a [$25 prepaid balance](https://suprsonic.ai/get-api-key?buy_pack=balance_25&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack) priced per 1,000 calls. Both offer the same tools at the same prices. Listing the tools needs no key; on the hosted server a call without a valid key answers HTTP 401 with the sign-in challenge of the MCP authorization spec, which starts the sign-in in a client that supports it and says which header to send in one that does not.
 
 The package is `suprsonic-mcp`. Earlier copies of this README named `@suprsonic/mcp`: that npm scope belongs to an unrelated company, so never install it.
 
@@ -180,7 +180,7 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 
 - **Google Maps & Verticals on `search`**: Pass `vertical: "maps"` (with optional `ll: "@lat,lng,13z"`), `vertical: "reviews"` (by `data_id` or `place_id`, paged with `page_token`), `vertical: "scholar"`, `vertical: "shopping"`, or `vertical: "news"`.
 - **Non-expiring `$25` prepaid balance**: Every MCP tool call is billed at Suprsonic's per-1,000 volume rate when your account holds a prepaid dollar balance (`$1-$5` scrape, `$3` Google search, `$6` Google Maps & email verification, `$7` site-intel, `$25` company enrichment, `$40` found work email), with failed calls free.
-- **1-Line REST Drop-Ins**: Existing SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs, and BuiltWith code runs unchanged by swapping the base URL at [suprsonic.ai/switch](https://suprsonic.ai/switch).
+- **1-Line REST Drop-Ins**: Client code written for SerpAPI, Firecrawl, Hunter.io, ZeroBounce's /v2/validate, People Data Labs or BuiltWith requests can keep working by swapping the base URL; each guide at [suprsonic.ai/switch](https://suprsonic.ai/switch) lists the fields that differ. Suprsonic is not affiliated with or endorsed by SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs or BuiltWith; their names are trademarks of their owners, used here only to say which requests Suprsonic accepts.
 
 ## Response Format
 

@@ -16,7 +16,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "search",
     title: "Web Search",
-    description: "Search the web with SERP, AI synthesis, or both. Returns, by mode: serp the organic results (title, url, snippet, position, and the displayed link, date and sitelinks where Google shows them) with the page's People also ask questions, related searches, answer box, top stories and knowledge graph; ai a written answer with the URLs it cites; deep both. With vertical news, scholar or shopping the results are Google's News tab (date and publisher), Google Scholar's papers (publication line, year, citations, versions and a PDF link where Scholar has one) or Google Shopping's products (store, price, rating and product id); with maps Google Maps' places, 20 a page (address, coordinates, rating, phone, website, hours, and Google's place_id, data_id and cid), with the map centre (ll) to read the next page around; with reviews one place's Google reviews, 20 a page (rating, date, text, likes, reviewer, photos and the owner's response), with the next_page_token of the page after. Use for current facts, news and finding pages. To read one page in full use scrape; for a report built from many sources use research. Cost: serp 1 credit, ai 2 credits, deep 3 credits, charged only when a call succeeds. Options change it: vertical \"maps\" +1. From a prepaid balance: serp $3, ai $15, deep $18 per 1,000 calls.",
+    description: "Search the web with SERP, AI synthesis, or both. Returns, by mode: serp Google's organic results (title, url, snippet, position, date, sitelinks) with People also ask, related searches, answer box, top stories and knowledge graph; ai a written answer citing its URLs; deep both. Vertical news, scholar or shopping: Google News (date, publisher), Scholar papers (year, citations, PDF link) or Shopping products (store, price, rating); maps: Google Maps places, 20 a page (address, coordinates, rating, phone, website, hours, place_id, data_id, cid), paged with ll; reviews: one place's reviews, 20 a page (rating, date, text, owner's response), paged with next_page_token. Use for current facts, news and finding pages. To read one page in full use scrape; for a report built from many sources use research. Cost: serp 1 credit, ai 2 credits, deep 3 credits, charged only when a call succeeds. Options change it: vertical \"maps\" +1. From a prepaid balance: serp $3, ai $15, deep $18 per 1,000 calls.",
     annotations: {"title": "Web Search", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       query: z.string().describe("The search query. For vertical reviews, the place: its place_id, data_id or cid, as a maps search returns them."),
@@ -71,6 +71,7 @@ export const CAPABILITIES: CapabilityDef[] = [
       last_name: z.string().describe("Last name."),
       domain: z.string().describe("Company domain."),
       company: z.string().optional().describe("Company name (optional)."),
+      providers: z.array(z.string()).optional().describe("Optional ordered list of providers to try (icypeas, findymail). Omit to run the default waterfall (icypeas, then findymail)."),
     },
   },
   {
@@ -100,12 +101,14 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "tts",
     title: "Text-to-Speech",
-    description: "Convert text to speech audio. Returns the speech as base64 MP3 audio with its sample rate and bit rate (read from the audio itself) and the voice used. Use for spoken voice or narration, up to 2,000 characters a call. For sound effects or music use sound-generate. Cost: 2 credits, charged only when a call succeeds.",
+    description: "Convert text to speech audio. Returns the speech as base64 audio (MP3, or raw 16-bit mono PCM with encoding linear16) with its format, sample rate and bit rate and the voice used. Use for spoken voice or narration, up to 2,000 characters a call; a voice agent asks for encoding linear16 to play the audio as it is. For sound effects or music use sound-generate. Cost: 2 credits, charged only when a call succeeds.",
     annotations: {"title": "Text-to-Speech", "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false},
     inputSchema: {
       text: z.string().describe("Text to convert (max 2000 chars)."),
       voice_model: z.string().optional().describe("Deepgram voice model ID."),
       provider: z.enum(["auto", "deepgram", "elevenlabs"]).optional().default("auto").describe("TTS provider."),
+      encoding: z.enum(["mp3", "linear16"]).optional().default("mp3").describe("Audio encoding: mp3, or linear16 (raw 16-bit mono PCM, what voice pipelines play without decoding)."),
+      sample_rate: z.number().optional().default(24000).describe("Sample rate of linear16 audio: 8000, 16000 or 24000 Hz."),
     },
   },
   {

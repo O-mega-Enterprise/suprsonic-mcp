@@ -16,10 +16,10 @@ Inputs listed as optional can be left out: the API applies its own default. A ca
 | search | Search the web with SERP, AI synthesis, or both | query; optional: num_results, country, page, language, location, freshness, vertical, ll, sort_by, page_token, mode | 1-3 |
 | scrape | Extract content from any URL as Markdown or HTML | url; optional: output, wait_for, timeout, main_content_only, max_age, mode | 1-5 |
 | profiles | Find and enrich professional profiles | optional: linkedin_url, first_name, last_name, company, include_image | 3 |
-| emails | Find professional email addresses | first_name, last_name, domain; optional: company | 2 |
+| emails | Find professional email addresses | first_name, last_name, domain; optional: company, providers | 2 |
 | phones | Find a person's direct phone numbers | optional: linkedin_url, first_name, last_name, domain, company | 30 |
 | images | Generate images from text prompts | prompt; optional: aspect_ratio, image_size | 1-5 |
-| tts | Convert text to speech audio | text; optional: voice_model, provider | 2 |
+| tts | Convert text to speech audio | text; optional: voice_model, provider, encoding, sample_rate | 2 |
 | stt | Transcribe audio to text with timestamps | optional: audio_url, audio_base64, language | 2 |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | prompt; optional: duration_seconds, prompt_influence, output_format | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | to, message; optional: channel | 1 |

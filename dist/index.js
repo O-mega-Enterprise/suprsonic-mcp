@@ -31,7 +31,7 @@ const { version: VERSION } = createRequire(import.meta.url)("../package.json");
 async function callSuprsonic(capability, params) {
     if (!API_KEY) {
         return {
-            content: [{ type: "text", text: "Error: SUPRSONIC_API_KEY environment variable is not set. Get your key at https://suprsonic.ai/app/api" }],
+            content: [{ type: "text", text: "Error: SUPRSONIC_API_KEY environment variable is not set. Get your key at https://suprsonic.ai/get-api-key?utm_source=mcp-readme&utm_medium=npm&utm_campaign=api_key" }],
             isError: true,
         };
     }
@@ -41,6 +41,7 @@ async function callSuprsonic(capability, params) {
             headers: {
                 "Authorization": `Bearer ${API_KEY}`,
                 "Content-Type": "application/json",
+                "User-Agent": `suprsonic-mcp/${VERSION}`,
             },
             body: JSON.stringify({ capability, params }),
         });

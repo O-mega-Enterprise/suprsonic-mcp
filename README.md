@@ -1,5 +1,7 @@
 # suprsonic-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-o-mega-enterprise-suprsonic-mcp-4081451c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-o-mega-enterprise-suprsonic-mcp-4081451c)
+
 MCP server for [Suprsonic](https://suprsonic.ai). Gives any AI agent dozens of capabilities through one connection.
 
 ## Quick Start

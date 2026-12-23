@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "suprsonic-mcp",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "display_name": "Suprsonic",
   "description": "Gives any AI agent dozens of capabilities through one connection. Search, scrape, enrich profiles, find emails, generate images, TTS, STT, messaging, and more.",
   "long_description": "Suprsonic is a unified agent API. One API key gives your AI agent dozens of capabilities, among them web search, scraping, screenshots, profile and company enrichment, email finding and verification, image and sound generation, text-to-speech, transcription, messaging, document and invoice extraction, file conversion, code execution and deep research. Zero provider signups, zero OAuth.",
@@ -63,7 +63,7 @@
     },
     {
       "name": "stt",
-      "description": "Transcribe audio to text with timestamps."
+      "description": "Transcribe audio, or a video from its link, to text with a time for every word."
     },
     {
       "name": "sound-generate",
@@ -91,7 +91,7 @@
     },
     {
       "name": "transcribe",
-      "description": "Transcribe audio, video or a YouTube video with speaker diarization and timestamps."
+      "description": "Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps."
     },
     {
       "name": "invoice-parse",
@@ -99,7 +99,7 @@
     },
     {
       "name": "subtitle",
-      "description": "Generate SRT/VTT subtitles from audio or video."
+      "description": "Generate SRT/VTT subtitles from audio, a video file or a video's link."
     },
     {
       "name": "file-convert",
@@ -127,11 +127,15 @@
     },
     {
       "name": "video-info",
-      "description": "Extract video metadata, available formats, and thumbnail from any URL."
+      "description": "Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account."
     },
     {
       "name": "video-download",
       "description": "Download video from any URL and return a temporary download link."
+    },
+    {
+      "name": "video-watch",
+      "description": "Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said."
     },
     {
       "name": "domains",

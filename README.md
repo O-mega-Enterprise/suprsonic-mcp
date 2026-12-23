@@ -55,6 +55,18 @@ Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 }
 ```
 
+### Codex
+
+Add to `~/.codex/config.toml` (the Codex CLI, its IDE extension and the ChatGPT desktop app share this file) and set `SUPRSONIC_API_KEY` to your key in the environment Codex runs in, so the key stays out of the file:
+
+```toml
+[mcp_servers.suprsonic]
+url = "https://suprsonic.ai/v1/mcp"
+bearer_token_env_var = "SUPRSONIC_API_KEY"
+```
+
+The [video download MCP server guide](https://suprsonic.ai/compare/video-download-mcp-server) walks through it with Claude Code and Cursor too.
+
 ### VS Code
 
 Add to `.vscode/mcp.json` (VS Code asks for the key once and stores it as a secret):
@@ -152,34 +164,35 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | scrape | Extract content from any URL as Markdown or HTML | 1-5 |
 | profiles | Find and enrich professional profiles | 3 |
 | emails | Find professional email addresses | 2 |
-| phones | Find a person's direct phone numbers | 30 |
+| phones | Find a person's direct phone numbers | 29 |
 | images | Generate images from text prompts | 1-5 |
 | tts | Convert text to speech audio | 2 |
-| stt | Transcribe audio to text with timestamps | 2 |
+| stt | Transcribe audio, or a video from its link, to text with a time for every word | 2+ |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | 1 |
 | documents | Extract structured data from URLs or content | 3 |
 | companies | Enrich company data by domain | 3 |
 | email-verify | Check whether an email address takes mail, or is disposable | 1 |
 | phone-verify | Check whether a phone number is valid and in service, its line type and carrier | 3 |
-| transcribe | Transcribe audio, video or a YouTube video with speaker diarization and timestamps | 3 |
+| transcribe | Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps | 3+ |
 | invoice-parse | Extract structured data from invoices and receipts | 3 |
-| subtitle | Generate SRT/VTT subtitles from audio or video | 2 |
+| subtitle | Generate SRT/VTT subtitles from audio, a video file or a video's link | 2+ |
 | file-convert | Convert documents, web pages, spreadsheets and images between formats | 2 |
 | bg-remove | Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG. | 2 |
 | screenshot | Capture a rendered screenshot of any webpage | 1 |
 | code-execute | Execute code in a secure sandbox with pre-configured environments | 2 |
 | site-intel | Get comprehensive domain intelligence: WHOIS, DNS, SSL, tech stack, email security, hosting | 1-2 |
 | research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | 10-35 |
-| video-info | Extract video metadata, available formats, and thumbnail from any URL | 1 |
+| video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | 1 |
 | video-download | Download video from any URL and return a temporary download link | 2-3 |
+| video-watch | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said | 5 |
 | domains | Find domain names and the extensions that fit a business | 1-5 |
 <!-- END GENERATED: tools -->
 
 ### Google Maps, Per-1,000 Prepaid Balance & 1-Line Drop-In APIs
 
 - **Google Maps & Verticals on `search`**: Pass `vertical: "maps"` (with optional `ll: "@lat,lng,13z"`), `vertical: "reviews"` (by `data_id` or `place_id`, paged with `page_token`), `vertical: "scholar"`, `vertical: "shopping"`, or `vertical: "news"`.
-- **Non-expiring `$25` prepaid balance**: Every MCP tool call is billed at Suprsonic's per-1,000 volume rate when your account holds a prepaid dollar balance (`$1-$5` scrape, `$3` Google search, `$6` Google Maps & email verification, `$7` site-intel, `$25` company enrichment, `$40` found work email), with failed calls free.
+- **Non-expiring `$25` prepaid balance**: Every MCP tool call is billed at Suprsonic's per-1,000 volume rate when your account holds a prepaid dollar balance (`$2` video details & YouTube/TikTok captions with 0 charged when a video has none, `$1-$5` scrape, `$3` Google search, `$6` Google Maps & email verification, `$2` site-intel, `$10` company enrichment, `$40` found work email), with failed calls free. Try YouTube or TikTok captions without an account at [suprsonic.ai/youtube-transcript](https://suprsonic.ai/youtube-transcript?utm_source=mcp-readme&utm_medium=github) or [suprsonic.ai/tiktok-transcript](https://suprsonic.ai/tiktok-transcript?utm_source=mcp-readme&utm_medium=github).
 - **1-Line REST Drop-Ins**: Client code written for SerpAPI, Firecrawl, Hunter.io, ZeroBounce's /v2/validate, People Data Labs or BuiltWith requests can keep working by swapping the base URL; each guide at [suprsonic.ai/switch](https://suprsonic.ai/switch) lists the fields that differ. Suprsonic is not affiliated with or endorsed by SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs or BuiltWith; their names are trademarks of their owners, used here only to say which requests Suprsonic accepts.
 
 ## Response Format

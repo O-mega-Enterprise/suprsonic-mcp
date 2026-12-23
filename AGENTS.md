@@ -17,27 +17,28 @@ Inputs listed as optional can be left out: the API applies its own default. A ca
 | scrape | Extract content from any URL as Markdown or HTML | url; optional: output, wait_for, timeout, main_content_only, max_age, mode | 1-5 |
 | profiles | Find and enrich professional profiles | optional: linkedin_url, first_name, last_name, company, include_image | 3 |
 | emails | Find professional email addresses | first_name, last_name, domain; optional: company, providers | 2 |
-| phones | Find a person's direct phone numbers | optional: linkedin_url, first_name, last_name, domain, company | 30 |
+| phones | Find a person's direct phone numbers | optional: linkedin_url, email, first_name, last_name, domain, company | 29 |
 | images | Generate images from text prompts | prompt; optional: aspect_ratio, image_size | 1-5 |
 | tts | Convert text to speech audio | text; optional: voice_model, provider, encoding, sample_rate | 2 |
-| stt | Transcribe audio to text with timestamps | optional: audio_url, audio_base64, language | 2 |
+| stt | Transcribe audio, or a video from its link, to text with a time for every word | optional: audio_url, audio_base64, language | 2+ |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | prompt; optional: duration_seconds, prompt_influence, output_format | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | to, message; optional: channel | 1 |
 | documents | Extract structured data from URLs or content | extraction_prompt; optional: url, content, schema | 3 |
 | companies | Enrich company data by domain | domain; optional: company_name | 3 |
 | email-verify | Check whether an email address takes mail, or is disposable | email | 1 |
 | phone-verify | Check whether a phone number is valid and in service, its line type and carrier | number; optional: country | 3 |
-| transcribe | Transcribe audio, video or a YouTube video with speaker diarization and timestamps | audio_url; optional: language, speaker_labels | 3 |
+| transcribe | Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps | audio_url; optional: language, speaker_labels, by_speaker | 3+ |
 | invoice-parse | Extract structured data from invoices and receipts | document_url | 3 |
-| subtitle | Generate SRT/VTT subtitles from audio or video | audio_url; optional: language, format | 2 |
+| subtitle | Generate SRT/VTT subtitles from audio, a video file or a video's link | audio_url; optional: language, format | 2+ |
 | file-convert | Convert documents, web pages, spreadsheets and images between formats | file_url, source_format; optional: target_format | 2 |
 | bg-remove | Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG. | image_url; optional: size, format | 2 |
 | screenshot | Capture a rendered screenshot of any webpage | url; optional: width, height, format, full_page | 1 |
 | code-execute | Execute code in a secure sandbox with pre-configured environments | code; optional: language, timeout, template | 2 |
 | site-intel | Get comprehensive domain intelligence: WHOIS, DNS, SSL, tech stack, email security, hosting | domain; optional: mode | 1-2 |
 | research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | query; optional: depth, enrich_entities, include_analysis, synthesis, source_types, max_sources, freshness | 10-35 |
-| video-info | Extract video metadata, available formats, and thumbnail from any URL | url | 1 |
+| video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | url; optional: max_videos, captions, caption_times | 1 |
 | video-download | Download video from any URL and return a temporary download link | optional: url, job_id, quality, format | 2-3 |
+| video-watch | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said | url; optional: start_seconds, end_seconds, frames, language | 5 |
 | domains | Find domain names and the extensions that fit a business | optional: mode, company_name, description, company_id, purpose, search_options, query, domains, tlds, exact_extension, offset | 1-5 |
 <!-- END GENERATED: tools -->
 

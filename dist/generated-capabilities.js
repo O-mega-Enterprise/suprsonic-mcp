@@ -15,7 +15,7 @@ export const CAPABILITIES = [
             language: z.string().optional().default("en").describe("Language Google answers in, as its hl code such as en, de or fr (serp and deep modes)."),
             location: z.string().optional().describe("A city or region to lean results toward, such as Austin, Texas, United States (serp and deep modes). Google takes it as a hint: the country decides most results, so it is not a city-exact rank check."),
             freshness: z.enum(["any", "day", "week", "month"]).optional().default("any").describe("Only sources from this window, in every mode."),
-            vertical: z.enum(["web", "news", "scholar", "shopping", "maps", "reviews"]).optional().default("web").describe("Which Google results to read (serp and deep modes): the web, the News tab, Google Scholar's papers, Google Shopping's products, Google Maps' places (serp mode, 2 credits) or one place's Google reviews (serp mode). The ai mode reads the web only."),
+            vertical: z.enum(["web", "news", "scholar", "shopping", "maps", "reviews"]).optional().default("web").describe("Which Google results to read (serp and deep modes): the web, the News tab, Google Scholar's papers, Google Shopping's products, Google Maps' places (serp mode) or one place's Google reviews (serp mode). The ai mode reads the web only."),
             ll: z.string().optional().describe("Vertical maps: the map centre to search around, as Google writes it (@lat,lng,zoom). A page past the first needs one: pass the ll the first page returned."),
             sort_by: z.enum(["most_relevant", "newest", "highest_rating", "lowest_rating"]).optional().default("most_relevant").describe("Vertical reviews: the order reviews come in."),
             page_token: z.string().optional().describe("Vertical reviews: the next_page_token the page before returned, for the next 20 reviews."),
@@ -66,10 +66,11 @@ export const CAPABILITIES = [
     {
         name: "phones",
         title: "Phone Finder",
-        description: "Find a person's direct phone numbers. Returns the number to call first in international form, its line type and country where the source gives them, and every other usable number found. Charged only for a number found, at what its source charges: the listed price for one from Forager; through FullEnrich, 87 credits for a mobile and 1 when only an office or VoIP line turns up. Nothing when no number is found. Use to reach a named person by phone. Most answers take seconds; a search that falls through to FullEnrich takes 30 to 90 seconds, one still running answers is_retriable, and calling again with the same input collects it without a second search. For their work email use emails; for who they are use profiles. Calling the number is the caller's own outreach, under the rules for unsolicited calls of the person's country. Pass linkedin_url (finds the most), or first_name and last_name with domain (or company, which only FullEnrich can search by). Cost: 30 credits, charged only when a call succeeds.",
+        description: "Find a person's direct phone numbers. Returns the number to call first in international form and every other usable number found. Charged only for a number found, at the listed price (29 credits); nothing when no number is found. Use to reach a named person by phone. Answers synchronously from linkedin_url or email, or resolves their confirmed work email first when given first_name and last_name with domain or company. For their work email use emails; for who they are use profiles. Calling the number is the caller's own outreach, under the rules for unsolicited calls of the person's country. Pass linkedin_url, email, or first_name and last_name with domain (or company). Cost: 29 credits, charged only when a call succeeds.",
         annotations: { "title": "Phone Finder", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
             linkedin_url: z.string().optional().describe("LinkedIn profile URL."),
+            email: z.string().optional().describe("Professional email address."),
             first_name: z.string().optional().describe("First name."),
             last_name: z.string().optional().describe("Last name."),
             domain: z.string().optional().describe("Company domain."),
@@ -103,12 +104,12 @@ export const CAPABILITIES = [
     {
         name: "stt",
         title: "Speech-to-Text",
-        description: "Transcribe audio to text with timestamps. Returns the transcript, its confidence, language and duration, and every word with its start and end time. Use for a short clip whose exact words and timings you need. For a long recording with several speakers use transcribe; for caption files use subtitle. Pass audio_url, or the audio itself as audio_base64. Cost: 2 credits, charged only when a call succeeds.",
+        description: "Transcribe audio, or a video from its link, to text with a time for every word. Returns the transcript, its confidence, language and duration, and every word with its start and end time. While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the transcript comes. Use for a short clip whose exact words and timings you need. For a long recording with several speakers use transcribe; for caption files use subtitle. Pass audio_url, or the audio itself as audio_base64. Cost: 2 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
         annotations: { "title": "Speech-to-Text", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            audio_url: z.string().optional().describe("URL to audio file."),
+            audio_url: z.string().optional().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
             audio_base64: z.string().optional().describe("Base64-encoded audio."),
-            language: z.string().optional().default("en").describe("Language code."),
+            language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
         },
     },
     {
@@ -178,12 +179,13 @@ export const CAPABILITIES = [
     {
         name: "transcribe",
         title: "Transcription",
-        description: "Transcribe audio, video or a YouTube video with speaker diarization and timestamps. Returns the full transcript with its confidence, language, duration, word and speaker counts, and the utterances, each with its speaker and start and end time. Use for meetings, interviews and podcasts, where who spoke when matters, and for a YouTube video's transcript: pass its link and the audio itself is transcribed, so a video without captions works too. For a short clip's word timings use stt; for caption files use subtitle. Cost: 3 credits, charged only when a call succeeds.",
+        description: "Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps. Returns the full transcript with its confidence, language, duration, word and speaker counts, the video's title, and the first 100 utterances with speakers and times (by_speaker gives them for the whole recording). While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the transcript comes. Use for meetings, interviews and podcasts, and for the transcript of a video: pass the link of the YouTube video or post itself, with no download first. The audio itself is transcribed, so a video without captions works too. For a short clip's word timings use stt; for caption files use subtitle; to see what a video shows as well use video-watch. Cost: 3 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
         annotations: { "title": "Transcription", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            audio_url: z.string().describe("URL to an audio or video file, or a YouTube video link."),
-            language: z.string().optional().default("en").describe("Language code."),
+            audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
+            language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
             speaker_labels: z.boolean().optional().default(true).describe("Enable speaker diarization."),
+            by_speaker: z.boolean().optional().default(false).describe("Answer the transcript as lines, each with its time and speaker, for the whole recording, in place of the utterances. Best for a meeting or an interview."),
         },
     },
     {
@@ -198,11 +200,11 @@ export const CAPABILITIES = [
     {
         name: "subtitle",
         title: "Subtitles",
-        description: "Generate SRT/VTT subtitles from audio or video. Returns the subtitles as SRT or VTT text with the language, duration and number of cues. Use to caption a video or an audio file. For a plain transcript use stt or transcribe. Cost: 2 credits, charged only when a call succeeds.",
+        description: "Generate SRT/VTT subtitles from audio, a video file or a video's link. Returns the subtitles as SRT or VTT text with the language, duration and number of cues. While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the text comes. Use to caption a video or an audio file: a video on a page needs only its link, with no download first. For a plain transcript use stt or transcribe. Cost: 2 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
         annotations: { "title": "Subtitles", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            audio_url: z.string().describe("URL to audio/video."),
-            language: z.string().optional().default("en").describe("Language code."),
+            audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
+            language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
             format: z.enum(["srt", "vtt"]).optional().default("srt").describe("Subtitle format."),
         },
     },
@@ -282,22 +284,38 @@ export const CAPABILITIES = [
     {
         name: "video-info",
         title: "Video Info",
-        description: "Extract video metadata, available formats, and thumbnail from any URL. Returns the title, duration, thumbnail, uploader, upload date, view count, platform and the available formats with their sizes. Use to inspect a video before downloading it. To get the file use video-download; for what is said in it use transcribe. Cost: 1 credit, charged only when a call succeeds. From a prepaid balance: $5 per 1,000 calls.",
+        description: "Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account. For a video: the title, duration, thumbnail, uploader, upload date, view count, platform and the available formats with their sizes. With `captions`: also a YouTube video's or TikTok's captions (language, automatic, transcript), or null with a `captions_note` that names the languages it has. For a channel, playlist or account: its title, uploader, platform and `videos`, each with its url, title, duration, upload date, view count and live status. Use to inspect a video before downloading it, or to list the videos of a channel, playlist or account so each one can be downloaded or transcribed. For what is said in a YouTube video or TikTok, `captions` is cheapest and fastest; without captions, and on other sites, use transcribe. For the file use video-download; to see what happens in it, video-watch. Cost: 1 credit, charged only when a call succeeds. From a prepaid balance: $2 per 1,000 calls.",
         annotations: { "title": "Video Info", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            url: z.string().describe("URL of the video or post containing a video."),
+            url: z.string().describe("URL of the video, of the post containing it, or of a YouTube channel or playlist, a TikTok account or a Twitch channel's videos."),
+            max_videos: z.number().optional().default(20).describe("For a channel, playlist or account: how many of its videos to list (1 to 200)."),
+            captions: z.string().optional().describe("Also return the captions a YouTube video or a TikTok has, in this language: a code such as en or pt-BR, or original for the language it is spoken in. Included in the price."),
+            caption_times: z.boolean().optional().default(false).describe("With captions: also each line with its start and end in seconds."),
         },
     },
     {
         name: "video-download",
         title: "Video Download",
-        description: "Download video from any URL and return a temporary download link. Returns a download link that expires after one hour, with the file name, size, duration, quality, format, title and thumbnail. A download that takes longer than about a minute and a half (a long video from any site) answers status processing with a job_id instead: call again with that job_id, or simply send the same request again, to get the file once it is ready. A finished download includes its job_id too. Use to get a video, or only its audio, as a file. For its details without downloading use video-info. Cost: video 3 credits, audio 2 credits, charged only when a call succeeds.",
+        description: "Download video from any URL and return a temporary download link. Returns a download link that expires after one hour, with the file name, size, duration, quality (the resolution that arrived: the largest under the 2 GB file limit when the one asked for would pass it, which quality_note then says), format, title and thumbnail. A download that takes longer than about a minute and a half (a long video from any site), or one a site refuses for the moment (tried again over the next minutes), answers status processing with a job_id and retry_after_seconds instead: call again with that job_id, or simply send the same request again, to get the file once it is ready. Checking is free; only the call that hands over the file is charged. A finished download includes its job_id too. Use to get a video, or only its audio, as a file. For what is said in it use transcribe with its link; for details video-info; to see what happens video-watch. Cost: video 3 credits, audio 2 credits, charged only when a call succeeds.",
         annotations: { "title": "Video Download", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            url: z.string().optional().describe("URL of the video or post containing a video. Send this, or job_id to collect a download in progress. Sent again while its download has not been handed over yet, the same url, quality and format collect that download instead of starting another."),
+            url: z.string().optional().describe("URL of the video or post containing a video. Send this, or job_id to collect a download in progress. Sent again while its download has not been handed over yet, or within an hour after, the same url, quality and format collect that download instead of starting another, and a file already paid for is free."),
             job_id: z.string().optional().describe("The job_id of an answer whose status was processing: send it instead of url to get the file once it is ready. Checking is free; the call that returns the file is charged."),
             quality: z.enum(["360", "480", "720", "1080", "best"]).optional().default("720").describe("Desired video quality (best available up to this resolution)."),
             format: z.enum(["mp4", "mp3", "m4a"]).optional().default("mp4").describe("Output format. An mp4 carries H.264 video and AAC audio whenever the site has the chosen quality in H.264 (most do); otherwise the codec the site has at that quality, such as VP9."),
+        },
+    },
+    {
+        name: "video-watch",
+        title: "Video Watch",
+        description: "Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said. Returns sheets of up to 12 pictures each, in order, each with its time in its corner (image links valid for one hour; an MCP client is shown the sheets themselves), the same in words with the text on screen quoted (shown), the transcript with a time on every line, the spoken language, the title and the duration. One call watches up to 10 minutes; next_start_seconds then says where the next part starts. While the video is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the pictures come. Use to see and hear what happens in a video: summarize it, find a moment, read what is on screen, or study an ad, a demo or a tutorial. For only what is said use transcribe; to get the file itself use video-download. For a closer look at one moment send start_seconds and end_seconds around it. Cost: 5 credits, charged only when a call succeeds.",
+        annotations: { "title": "Video Watch", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
+        inputSchema: {
+            url: z.string().describe("URL of the video or post containing a video."),
+            start_seconds: z.number().optional().default(0).describe("Where in the video to start, in seconds."),
+            end_seconds: z.number().optional().describe("Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first."),
+            frames: z.number().optional().default(24).describe("How many pictures to take, spread evenly over the part watched (1 to 48)."),
+            language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
         },
     },
     {

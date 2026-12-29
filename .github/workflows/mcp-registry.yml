@@ -1,5 +1,5 @@
 # Publishes server.json to the Official MCP Registry using GitHub Actions OIDC (no stored PAT or expiring JWT).
-# Triggered manually via workflow_dispatch (or after Publish to npm finishes on a release tag).
+# Mirrored alongside publish.yml into every public MCP package repo that carries server.json (scripts/lib/package_release.sh).
 name: Publish to Official MCP Registry
 
 on:

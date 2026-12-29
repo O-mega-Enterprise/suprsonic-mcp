@@ -10,12 +10,13 @@ const credits = "https://suprsonic.ai/api/subscription/pack-pay/test-credits";
 const dollars = "https://suprsonic.ai/api/subscription/pack-pay/test-dollars";
 
 test("the installed server relays the refill for the job that ran", async t => {
-  let reply;
+  let reply, received;
   const api = createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
     assert.equal(req.url, "/v1/agent");
-    assert.equal(JSON.parse(body).capability, reply.tool);
+    received = JSON.parse(body);
+    assert.equal(received.capability, reply.tool);
     res.writeHead(reply.status, { "content-type": "application/json", ...reply.headers });
     res.end(JSON.stringify(reply.body));
   });
@@ -30,12 +31,26 @@ test("the installed server relays the refill for the job that ran", async t => {
     env: { SUPRSONIC_API_KEY: "omk_test", SUPRSONIC_BASE_URL: `http://127.0.0.1:${api.address().port}` },
   }));
 
-  async function run(tool, headers, body, status = 200) {
+  async function run(tool, headers, body, status = 200, params = { url: "https://example.com/lecture" }) {
     reply = { tool, headers, body, status };
-    const result = await client.callTool({ name: tool, arguments: { url: "https://example.com/lecture" } });
+    const result = await client.callTool({ name: tool, arguments: params });
     assert.equal(Boolean(result.isError), status !== 200);
     return result.content[0].text;
   }
+
+  const download = (await client.listTools()).tools.find(tool => tool.name === "video-download");
+  assert.equal(download.inputSchema.properties.background.type, "boolean");
+  assert.ok(!download.inputSchema.required?.includes("background"));
+  const job_id = "vdl_example";
+  const start = { url: "https://example.com/lecture", format: "m4a", background: true };
+  const pending = { success: true, data: { job_id, status: "processing", retry_after_seconds: 10 }, credits_used: 0 };
+  const text = await run("video-download", {}, pending, 200, start);
+  assert.deepEqual(received.params, { quality: "720", ...start });
+  assert.ok(text.includes(job_id) && text.includes("retry_after_seconds"));
+  const check = { job_id, background: true };
+  const done = { success: true, data: { job_id, status: "done", download_url: "https://example.com/audio" }, credits_used: 2 };
+  assert.ok((await run("video-download", {}, done, 200, check)).includes(done.data.download_url));
+  assert.deepEqual(received.params, { format: "mp4", quality: "720", ...check });
 
   // Include legacy extra headers to cover deployments where the old API is still serving.
   const offer = {

@@ -308,6 +308,7 @@ export const CAPABILITIES = [
             format: z.enum(["mp4", "mp3", "m4a"]).optional().default("mp4").describe("Output format. An mp4 carries H.264 video and AAC audio whenever the site has the chosen quality in H.264 (most do); otherwise the codec the site has at that quality, such as VP9."),
             start_seconds: z.number().optional().describe("With end_seconds: only this part of the video, as a file of its own that starts and ends on the exact picture. Where the part starts, in seconds from the start of the video."),
             end_seconds: z.number().optional().describe("Where the part ends, in seconds from the start of the video, at most 180 after its start. The video is charged once: more parts of it at the same quality and format cost nothing for a day (up to 50)."),
+            background: z.boolean().optional().default(false).describe("For a whole video or audio file, set true to get the current status without waiting for the download. While processing, wait retry_after_seconds, then send job_id and background=true again. Only the first delivery costs credits. For a clip, omit this option or use a webhook."),
         },
     },
     {

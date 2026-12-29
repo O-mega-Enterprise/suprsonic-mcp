@@ -209,6 +209,12 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 - **Captions**. Try YouTube or TikTok captions without an account at [suprsonic.ai/youtube-transcript](https://suprsonic.ai/youtube-transcript?utm_source=mcp-readme&utm_medium=github) or [suprsonic.ai/tiktok-transcript](https://suprsonic.ai/tiktok-transcript?utm_source=mcp-readme&utm_medium=github).
 - **1-Line REST Drop-Ins**: Client code written for SerpAPI, Firecrawl, Hunter.io, ZeroBounce's /v2/validate, People Data Labs or BuiltWith requests can keep working by swapping the base URL; each guide at [suprsonic.ai/switch](https://suprsonic.ai/switch) lists the fields that differ. Suprsonic is not affiliated with or endorsed by SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs or BuiltWith; their names are trademarks of their owners, used here only to say which requests Suprsonic accepts.
 
+## Check a download in a later tool call
+
+For a whole video or audio file, call `video-download` with `{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","format":"m4a","background":true}`. If the result says `processing`, keep its `job_id`. After `retry_after_seconds`, call the same tool with `{"job_id":"YOUR_JOB_ID","background":true}`. Repeat while processing.
+
+On `done`, save the file from `download_url` within 24 hours of completion. The first handoff costs 2 credits for M4A or MP3 and 3 for MP4. Pending checks and repeat collections of the same job are free. For clips, use the regular call or a webhook.
+
 ## Response Format
 
 Every tool returns a unified response object:

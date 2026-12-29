@@ -16,7 +16,9 @@ Or run the server on your own machine:
 SUPRSONIC_API_KEY=omk_your_key npx -y suprsonic-mcp
 ```
 
-Get your API key (25 free credits) at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=mcp-readme&utm_medium=github&utm_campaign=api_key). Credits are bought once, with no subscription, and never expire: [$9 for 500](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack), [$25 for 2,000](https://suprsonic.ai/get-api-key?buy_pack=builder_2000&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack), or a [$25 prepaid balance](https://suprsonic.ai/get-api-key?buy_pack=balance_25&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack) priced per 1,000 calls. Both offer the same tools at the same prices. Listing the tools needs no key; on the hosted server a call without a valid key answers HTTP 401 with the sign-in challenge of the MCP authorization spec, which starts the sign-in in a client that supports it and says which header to send in one that does not.
+Get your API key (25 free credits, no card) at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=mcp-readme&utm_medium=github&utm_campaign=api_key) or test live calls with zero login in the [Interactive API Playground](https://suprsonic.ai/playground?utm_source=mcp-readme&utm_medium=github). For downloads, video analysis and transcription, buy [500 credits for $9](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack) once. Credits never expire. At three credits per successful download, that covers 166 downloads. See [all credit packs](https://suprsonic.ai/plans) for larger jobs.
+
+Need fewer tools in your agent's context window? Connect one of our 4 focused hosted MCP servers: `/v1/mcp/web`, `/v1/mcp/enrich`, `/v1/mcp/voice`, or `/v1/mcp/video` (concise briefs for [Claude](https://suprsonic.ai/briefs/claude), [Perplexity](https://suprsonic.ai/briefs/perplexity), [Gemini](https://suprsonic.ai/briefs/gemini), and [Apify](https://suprsonic.ai/briefs/apify) developers). Listing the tools needs no key; on the hosted server a call without a valid key answers HTTP 401 with the sign-in challenge of the MCP authorization spec, which starts the sign-in in a client that supports it and says which header to send in one that does not.
 
 The package is `suprsonic-mcp`. Earlier copies of this README named `@suprsonic/mcp`: that npm scope belongs to an unrelated company, so never install it.
 
@@ -117,9 +119,19 @@ Add to the request's `tools`:
 }
 ```
 
-### Smithery
+### Docker (amd64 & arm64)
 
-Suprsonic is listed on Smithery as [suprsonic](https://smithery.ai/servers/suprsonic). Add it to your Smithery toolbox and paste your key when Smithery asks for it; Smithery passes it to the hosted server as `x-api-key`.
+Run the MCP server in a container with zero local Node.js setup (works with Docker MCP Toolkit, self-hosted n8n, LangChain, CrewAI, and CI runners):
+
+```bash
+docker run --rm -i -e SUPRSONIC_API_KEY=omk_your_key suprsonicai/mcp-server
+```
+
+Or expose the Streamable HTTP endpoint on port `3100`:
+
+```bash
+docker run --rm -p 3100:3100 -e SUPRSONIC_API_KEY=omk_your_key suprsonicai/mcp-server --http --port 3100
+```
 
 ## Local server (npx)
 
@@ -169,7 +181,7 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | tts | Convert text to speech audio | 2 |
 | stt | Transcribe audio, or a video from its link, to text with a time for every word | 2+ |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | 4 |
-| sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. | 1 |
+| sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp goes only to a number linked to your own account. | 1 |
 | documents | Extract structured data from URLs or content | 3 |
 | companies | Enrich company data by domain | 3 |
 | email-verify | Check whether an email address takes mail, or is disposable | 1 |
@@ -186,13 +198,15 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | 1 |
 | video-download | Download video from any URL and return a temporary download link | 2-3 |
 | video-watch | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said | 5 |
+| ad-breakdown | Break down a TikTok, Instagram Reels, YouTube or Facebook video ad into its hook, script, transcript, pacing and scene-by-scene storyboard | 8 |
 | domains | Find domain names and the extensions that fit a business | 1-5 |
 <!-- END GENERATED: tools -->
 
 ### Google Maps, Per-1,000 Prepaid Balance & 1-Line Drop-In APIs
 
 - **Google Maps & Verticals on `search`**: Pass `vertical: "maps"` (with optional `ll: "@lat,lng,13z"`), `vertical: "reviews"` (by `data_id` or `place_id`, paged with `page_token`), `vertical: "scholar"`, `vertical: "shopping"`, or `vertical: "news"`.
-- **Non-expiring `$25` prepaid balance**: Every MCP tool call is billed at Suprsonic's per-1,000 volume rate when your account holds a prepaid dollar balance (`$2` video details & YouTube/TikTok captions with 0 charged when a video has none, `$1-$5` scrape, `$3` Google search, `$6` Google Maps & email verification, `$2` site-intel, `$10` company enrichment, `$40` found work email), with failed calls free. Try YouTube or TikTok captions without an account at [suprsonic.ai/youtube-transcript](https://suprsonic.ai/youtube-transcript?utm_source=mcp-readme&utm_medium=github) or [suprsonic.ai/tiktok-transcript](https://suprsonic.ai/tiktok-transcript?utm_source=mcp-readme&utm_medium=github).
+- **Prepaid dollars** apply only to tools and modes with a price per 1,000 calls. For example, a [$25 prepaid balance](https://suprsonic.ai/get-api-key?buy_pack=balance_25&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack) can pay for search, scraping or `video-info` captions. Downloads, video analysis and transcription still require credits. When the remaining funds fall below the cost of the last call, the server shows the applicable refill link if the API provided one.
+- **Captions**. Try YouTube or TikTok captions without an account at [suprsonic.ai/youtube-transcript](https://suprsonic.ai/youtube-transcript?utm_source=mcp-readme&utm_medium=github) or [suprsonic.ai/tiktok-transcript](https://suprsonic.ai/tiktok-transcript?utm_source=mcp-readme&utm_medium=github).
 - **1-Line REST Drop-Ins**: Client code written for SerpAPI, Firecrawl, Hunter.io, ZeroBounce's /v2/validate, People Data Labs or BuiltWith requests can keep working by swapping the base URL; each guide at [suprsonic.ai/switch](https://suprsonic.ai/switch) lists the fields that differ. Suprsonic is not affiliated with or endorsed by SerpAPI, Firecrawl, Hunter.io, ZeroBounce, People Data Labs or BuiltWith; their names are trademarks of their owners, used here only to say which requests Suprsonic accepts.
 
 ## Response Format
@@ -230,10 +244,10 @@ Every error is the same object. A capability that fails returns it as `error` in
     "type": "https://api.o-mega.ai/errors/insufficient-credits",
     "title": "Insufficient Suprsonic API credits",
     "status": 402,
-    "detail": "This call needs 2 credits, and your Suprsonic account has used its 25 free credits: Suprsonic calls continue with the free 7-day Pro trial. This is your Suprsonic credit balance, not a provider's.",
+    "detail": "This call needs 2 credits, and your Suprsonic account has used its 25 free credits. $9 buys 500 credits once, about 250 more calls like this one, with no subscription.",
     "is_retriable": false,
     "error_category": "billing",
-    "alternative_action": "Start the free Pro trial at https://suprsonic.ai/app/subscription: 300 credits for 7 days, then 2,000 a month at $29 unless you cancel (a card is needed, and nothing is charged until the trial ends)."
+    "alternative_action": "Buy 500 credits for $9 once, with no subscription, at https://suprsonic.ai/plans."
   }
 }
 ```

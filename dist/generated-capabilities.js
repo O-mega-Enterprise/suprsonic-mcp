@@ -110,6 +110,7 @@ export const CAPABILITIES = [
             audio_url: z.string().optional().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
             audio_base64: z.string().optional().describe("Base64-encoded audio."),
             language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
+            source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
         },
     },
     {
@@ -127,12 +128,12 @@ export const CAPABILITIES = [
     {
         name: "sms",
         title: "SMS",
-        description: "Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp requires recipient opt-in: they must have messaged your Business number within 24 hours. Returns the message id, channel, recipient, sender number and send status. Sends a real message to a phone number: a sent message cannot be recalled, and every call sends a new one. Use it to text a number the user gave you. Cost: 1 credit, charged only when a call succeeds.",
+        description: "Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp goes only to a number linked to your own account. Returns the message id, channel, recipient, sender number and send status. Sends a real message to a phone number: a sent message cannot be recalled, and every call sends a new one. Use it to text a number the user gave you. Cost: 1 credit, charged only when a call succeeds.",
         annotations: { "title": "SMS", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
         inputSchema: {
             to: z.string().describe("Phone number in E.164 form: a + and the country code first. Spaces, dashes and brackets are dropped."),
             message: z.string().describe("Message text: at most 1,600 characters for SMS, 4,096 for WhatsApp."),
-            channel: z.enum(["auto", "sms", "whatsapp"]).optional().default("auto").describe("Delivery channel. Auto sends via SMS. WhatsApp requires opt-in: recipient must have messaged your Business number in the last 24 hours, otherwise the message is silently dropped by Meta."),
+            channel: z.enum(["auto", "sms", "whatsapp"]).optional().default("auto").describe("Delivery channel. Auto sends via SMS. WhatsApp goes only to a number linked to your own account; any other is refused (403)."),
         },
     },
     {
@@ -186,6 +187,7 @@ export const CAPABILITIES = [
             language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
             speaker_labels: z.boolean().optional().default(true).describe("Enable speaker diarization."),
             by_speaker: z.boolean().optional().default(false).describe("Answer the transcript as lines, each with its time and speaker, for the whole recording, in place of the utterances. Best for a meeting or an interview."),
+            source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
         },
     },
     {
@@ -206,6 +208,7 @@ export const CAPABILITIES = [
             audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
             language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
             format: z.enum(["srt", "vtt"]).optional().default("srt").describe("Subtitle format."),
+            source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
         },
     },
     {
@@ -296,13 +299,15 @@ export const CAPABILITIES = [
     {
         name: "video-download",
         title: "Video Download",
-        description: "Download video from any URL and return a temporary download link. Returns a download link that expires after one hour, with the file name, size, duration, quality (the resolution that arrived: the largest under the 2 GB file limit when the one asked for would pass it, which quality_note then says), format, title and thumbnail. A download that takes longer than about a minute and a half (a long video from any site), or one a site refuses for the moment (tried again over the next minutes), answers status processing with a job_id and retry_after_seconds instead: call again with that job_id, or simply send the same request again, to get the file once it is ready. Checking is free; only the call that hands over the file is charged. A finished download includes its job_id too. Use to get a video, or only its audio, as a file. For what is said in it use transcribe with its link; for details video-info; to see what happens video-watch. Cost: video 3 credits, audio 2 credits, charged only when a call succeeds.",
+        description: "Download video from any URL and return a temporary download link. Returns a download link that expires after one hour, with the file name, size, duration, quality (the resolution that arrived: the largest under the 2 GB file limit when the one asked for would pass it, which quality_note then says), format, title and thumbnail. A download that takes longer than about a minute and a half (a long video from any site), or one a site refuses for the moment (tried again over the next minutes), answers status processing with a job_id and retry_after_seconds instead: call again with that job_id, or simply send the same request again, to get the file once it is ready. Checking is free; only the call that hands over the file is charged. Use to get a video, one part of it, or only its audio, as a file. For what is said in it use transcribe with its link; for details video-info; to see what happens video-watch. Cost: video 3 credits, audio 2 credits, charged only when a call succeeds.",
         annotations: { "title": "Video Download", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
         inputSchema: {
-            url: z.string().optional().describe("URL of the video or post containing a video. Send this, or job_id to collect a download in progress. Sent again while its download has not been handed over yet, or within an hour after, the same url, quality and format collect that download instead of starting another, and a file already paid for is free."),
-            job_id: z.string().optional().describe("The job_id of an answer whose status was processing: send it instead of url to get the file once it is ready. Checking is free; the call that returns the file is charged."),
+            url: z.string().optional().describe("Video or post URL. With the same quality and format, a plain YouTube watch, Shorts or youtu.be link reuses the file for 24 hours from completion. Other links reuse it for one hour after delivery. Use job_id to collect the original file."),
+            job_id: z.string().optional().describe("Save job_id when starting or receiving a file. Send it instead of url to resume or renew an expired link for up to 24 hours after completion. Only the first delivery costs credits."),
             quality: z.enum(["360", "480", "720", "1080", "best"]).optional().default("720").describe("Desired video quality (best available up to this resolution)."),
             format: z.enum(["mp4", "mp3", "m4a"]).optional().default("mp4").describe("Output format. An mp4 carries H.264 video and AAC audio whenever the site has the chosen quality in H.264 (most do); otherwise the codec the site has at that quality, such as VP9."),
+            start_seconds: z.number().optional().describe("With end_seconds: only this part of the video, as a file of its own that starts and ends on the exact picture. Where the part starts, in seconds from the start of the video."),
+            end_seconds: z.number().optional().describe("Where the part ends, in seconds from the start of the video, at most 180 after its start. The video is charged once: more parts of it at the same quality and format cost nothing for a day (up to 50)."),
         },
     },
     {
@@ -316,6 +321,19 @@ export const CAPABILITIES = [
             end_seconds: z.number().optional().describe("Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first."),
             frames: z.number().optional().default(24).describe("How many pictures to take, spread evenly over the part watched (1 to 48)."),
             language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
+            source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
+        },
+    },
+    {
+        name: "ad-breakdown",
+        title: "Ad Creative Breakdown",
+        description: "Break down a TikTok, Instagram Reels, YouTube or Facebook video ad into its hook, script, transcript, pacing and scene-by-scene storyboard. Returns structured creative analysis for a video ad up to 5 minutes: hook (spoken hook, visual hook, on-screen text, hook type, why it works), script (framework, clean spoken script, on-screen copy, key claims, CTA), pacing (scene count, avg cut seconds, first cut timing, words per minute, energy arc), scene-by-scene storyboard, full timestamped transcript, and contact sheets (1h links). Answers status processing with retry_after_seconds while fetching: resend free until ready. Use to tear down TikTok, Reels or YouTube ads into structured hooks, scripts, pacing and scenes for creative strategy or UGC briefs. For raw frame sheets use video-watch; for transcript only use transcribe. Pass url (TikTok, Instagram Reel, YouTube, Facebook or supported video URL). Optional frames (4-48, default 24), language, and context. Cost: 8 credits, charged only when a call succeeds.",
+        annotations: { "title": "Ad Creative Breakdown", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false },
+        inputSchema: {
+            url: z.string().describe("URL of the TikTok, Instagram Reels, YouTube, Facebook or supported video ad."),
+            frames: z.number().optional().default(24).describe("Visual frames sampled evenly across the ad for scene detection (4 to 48)."),
+            language: z.string().optional().describe("Language spoken in the ad, as a code such as en or es. Left out, it is recognized."),
+            context: z.string().optional().describe("Optional brief context (product category, target buyer, or angle) to frame the creative analysis."),
         },
     },
     {

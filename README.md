@@ -197,7 +197,7 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | 10-35 |
 | video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | 1 |
 | video-download | Download video from any URL and return a temporary download link | 2-3 |
-| video-watch | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said | 5 |
+| video-watch | Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said | 5 |
 | ad-breakdown | Break down a TikTok, Instagram Reels, YouTube or Facebook video ad into its hook, script, transcript, pacing and scene-by-scene storyboard | 8 |
 | domains | Find domain names and the extensions that fit a business | 1-5 |
 <!-- END GENERATED: tools -->

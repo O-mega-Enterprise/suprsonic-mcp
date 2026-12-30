@@ -38,7 +38,7 @@ Inputs listed as optional can be left out: the API applies its own default. A ca
 | research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | query; optional: depth, enrich_entities, include_analysis, synthesis, source_types, max_sources, freshness | 10-35 |
 | video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | url; optional: max_videos, captions, caption_times | 1 |
 | video-download | Download video from any URL and return a temporary download link | optional: url, job_id, quality, format, start_seconds, end_seconds, background | 2-3 |
-| video-watch | Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said | url; optional: start_seconds, end_seconds, frames, language, source_job_id | 5 |
+| video-watch | Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said | url; optional: start_seconds, end_seconds, frames, language, question, source_job_id | 5 |
 | ad-breakdown | Break down a TikTok, Instagram Reels, YouTube or Facebook video ad into its hook, script, transcript, pacing and scene-by-scene storyboard | url; optional: frames, language, context | 8 |
 | domains | Find domain names and the extensions that fit a business | optional: mode, company_name, description, company_id, purpose, search_options, query, domains, tlds, exact_extension, offset | 1-5 |
 <!-- END GENERATED: tools -->

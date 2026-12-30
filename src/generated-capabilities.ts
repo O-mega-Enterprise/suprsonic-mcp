@@ -118,7 +118,7 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Transcribe audio, or a video from its link, to text with a time for every word. Returns the transcript, its confidence, language and duration, and every word with its start and end time. While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the transcript comes. Use for a short clip whose exact words and timings you need. For a long recording with several speakers use transcribe; for caption files use subtitle. Pass audio_url, or the audio itself as audio_base64. Cost: 2 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
     annotations: {"title": "Speech-to-Text", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      audio_url: z.string().optional().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
+      audio_url: z.string().optional().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites). A file of your own gets one from POST /v1/files (free, with your API key)."),
       audio_base64: z.string().optional().describe("Base64-encoded audio."),
       language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
       source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
@@ -194,7 +194,7 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps. Returns the full transcript with its confidence, language, duration, word and speaker counts, the video's title, and the first 100 utterances with speakers and times (by_speaker gives them for the whole recording). While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the transcript comes. Use for meetings, interviews and podcasts, and for the transcript of a video: pass the link of the YouTube video or post itself, with no download first. The audio itself is transcribed, so a video without captions works too. For a short clip's word timings use stt; for caption files use subtitle; to see what a video shows as well use video-watch. Cost: 3 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
     annotations: {"title": "Transcription", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
+      audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites). A file of your own gets one from POST /v1/files (free, with your API key)."),
       language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
       speaker_labels: z.boolean().optional().default(true).describe("Enable speaker diarization."),
       by_speaker: z.boolean().optional().default(false).describe("Answer the transcript as lines, each with its time and speaker, for the whole recording, in place of the utterances. Best for a meeting or an interview."),
@@ -207,16 +207,16 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Extract structured data from invoices and receipts. Returns the invoice number, dates, supplier and customer, currency, subtotal, tax, total and every line item. Use for an invoice or receipt given as a PDF or image URL. For any other document use documents with your own schema. Cost: 3 credits, charged only when a call succeeds.",
     annotations: {"title": "Invoice Parsing", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      document_url: z.string().describe("URL to invoice PDF/image."),
+      document_url: z.string().describe("URL to invoice PDF/image. A file of your own gets one from POST /v1/files (free, with your API key)."),
     },
   },
   {
     name: "subtitle",
     title: "Subtitles",
-    description: "Generate SRT/VTT subtitles from audio, a video file or a video's link. Returns the subtitles as SRT or VTT text with the language, duration and number of cues. While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the text comes. Use to caption a video or an audio file: a video on a page needs only its link, with no download first. For a plain transcript use stt or transcribe. Cost: 2 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
+    description: "Generate SRT/VTT subtitles from audio, a video file or a video's link. Returns the subtitles as SRT or VTT text, each at most two lines of 42 characters and six seconds long, with the language, duration and number of cues. While a video's sound is still being fetched it answers status processing with retry_after_seconds: send the same request again, free, until the text comes. Use to caption a video or an audio file: a video on a page needs only its link, with no download first. For a plain transcript use stt or transcribe. Cost: 2 credits for the first 10 minutes of sound, then 1 per 2 minutes, charged only when a call succeeds.",
     annotations: {"title": "Subtitles", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites)."),
+      audio_url: z.string().describe("URL to an audio or video file, or the link of a page that shows a video (YouTube and most other sites). A file of your own gets one from POST /v1/files (free, with your API key)."),
       language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
       format: z.enum(["srt", "vtt"]).optional().default("srt").describe("Subtitle format."),
       source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
@@ -228,7 +228,7 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Convert documents, web pages, spreadsheets and images between formats. Returns a download URL of the converted file with its name, size and formats. Use to change a file's format, for example Word to PDF or PDF to Markdown. To extract specific fields use documents; to read a web page's text use scrape. Converts pdf to txt, md, html, png, jpg; docx to pdf, txt, md, html; pptx to txt, md; xlsx to csv, json, md, html, txt; csv to xlsx, json, md, html; html to pdf, txt, md; web to pdf, txt, md, html; txt to pdf, html; epub to pdf, txt, md; svg to pdf, png; png to jpg, webp, gif, bmp, tiff, pdf; jpg to png, webp, gif, bmp, tiff, pdf; webp to png, jpg, gif, bmp, tiff, pdf; gif to png, jpg, webp, bmp, tiff, pdf; bmp to png, jpg, webp, gif, tiff, pdf; tiff to png, jpg, webp, gif, bmp, pdf; heic to png, jpg, webp, pdf. Cost: 2 credits, charged only when a call succeeds.",
     annotations: {"title": "File Conversion", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      file_url: z.string().describe("URL of the file to convert (for source_format web, the page itself)."),
+      file_url: z.string().describe("URL of the file to convert (for source_format web, the page itself). A file of your own gets one from POST /v1/files (free, with your API key)."),
       source_format: z.string().describe("Format of the file: pdf, docx, pptx, xlsx, csv, html, web (a page, from its HTML without JavaScript), txt, epub, svg, png, jpg, webp, gif, bmp, tiff or heic."),
       target_format: z.string().optional().default("pdf").describe("Format to convert to: one the source format converts to (the tool's description lists each source's targets). Any other pair is refused with the formats its source converts to."),
     },
@@ -239,7 +239,7 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Remove the background from any image, at the image's own size or a smaller one you choose. Returns a transparent PNG. Returns the cut-out as base64 and as a hosted URL, with its format, width and height: a PNG with a transparent background, or WebP (transparent) or JPG (set on white) when you ask for them. Use to isolate the subject of an existing image. To create a new image use images. Cost: 2 credits, charged only when a call succeeds.",
     annotations: {"title": "Background Removal", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      image_url: z.string().describe("Public URL of the image (JPEG, PNG or WebP, up to 22 MB)."),
+      image_url: z.string().describe("Public URL of the image (JPEG, PNG or WebP, up to 22 MB). A file of your own gets one from POST /v1/files (free, with your API key)."),
       size: z.enum(["auto", "small", "hd"]).optional().default("auto").describe("Size of the cut-out: auto is the image's own (up to 25 megapixels), small at most 0.25 megapixels, hd at most 4. Never larger than the image."),
       format: z.enum(["png", "webp", "jpg"]).optional().default("png").describe("Image format of the cut-out."),
     },
@@ -313,7 +313,7 @@ export const CAPABILITIES: CapabilityDef[] = [
     description: "Download video from any URL and return a temporary download link. Returns a download link that expires after one hour, with the file name, size, duration, quality (the resolution that arrived: the largest under the 2 GB file limit when the one asked for would pass it, which quality_note then says), format, title and thumbnail. A download that takes longer than about a minute and a half (a long video from any site), or one a site refuses for the moment (tried again over the next minutes), answers status processing with a job_id and retry_after_seconds instead: call again with that job_id, or simply send the same request again, to get the file once it is ready. Checking is free; only the call that hands over the file is charged. Use to get a video, one part of it, or only its audio, as a file. For what is said in it use transcribe with its link; for details video-info; to see what happens video-watch. Cost: video 3 credits, audio 2 credits, charged only when a call succeeds.",
     annotations: {"title": "Video Download", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      url: z.string().optional().describe("Video or post URL. With the same quality and format, a plain YouTube watch, Shorts or youtu.be link reuses the file for 24 hours from completion. Other links reuse it for one hour after delivery. Use job_id to collect the original file."),
+      url: z.string().optional().describe("Video or post URL. With the same quality and format, a plain YouTube watch, Shorts or youtu.be link reuses the file for 24 hours from completion. Other links reuse it for one hour after delivery. Use job_id to collect the original file. A file of your own gets one from POST /v1/files (free, with your API key)."),
       job_id: z.string().optional().describe("Save job_id when starting or receiving a file. Send it instead of url to resume or renew an expired link for up to 24 hours after completion. Only the first delivery costs credits."),
       quality: z.enum(["360", "480", "720", "1080", "best"]).optional().default("720").describe("Desired video quality (best available up to this resolution)."),
       format: z.enum(["mp4", "mp3", "m4a"]).optional().default("mp4").describe("Output format. An mp4 carries H.264 video and AAC audio whenever the site has the chosen quality in H.264 (most do); otherwise the codec the site has at that quality, such as VP9."),
@@ -325,14 +325,15 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "video-watch",
     title: "Video Watch",
-    description: "Watch a video from its link: time-stamped pictures of what is shown and a time-stamped transcript of what is said. Returns timestamped contact sheets (up to 12 images each), visual notes with on-screen text (shown), and a timed transcript. Download frames_url within one hour. frames_format is jpg for one clean frame or zip for multiple JPEGs with timestamps.json. Their times match sheets[].frame_seconds. MCP also shows the sheets. Each call covers up to 10 minutes. Continue at next_start_seconds. For status processing, repeat the same request after retry_after_seconds for free. Use for video summaries, stills, demos, ads or reading text on screen. For speech alone use transcribe. For the video file use video-download. Set frames to 1 for the first picture at or after start_seconds. Set both start_seconds and end_seconds for a closer look. Cost: 5 credits, charged only when a call succeeds.",
+    description: "Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said. With question: answer, in words, and the moments it rests on. Always: timestamped contact sheets (up to 12 images each), visual notes with on-screen text (shown), and a timed transcript. Download frames_url within one hour. frames_format is jpg for one clean frame or zip for multiple JPEGs with timestamps.json. Their times match sheets[].frame_seconds. MCP also shows the sheets. Each call covers up to 10 minutes. Continue at next_start_seconds. For status processing, repeat the same request after retry_after_seconds for free. Use for questions about a video, summaries, stills, demos, ads or reading text on screen. For speech alone use transcribe. For the video file use video-download. Set frames to 1 for the first picture at or after start_seconds. Set both start_seconds and end_seconds for a closer look. Cost: 5 credits, charged only when a call succeeds.",
     annotations: {"title": "Video Watch", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
-      url: z.string().describe("URL of the video or post containing a video."),
+      url: z.string().describe("URL of the video or post containing a video. A file of your own gets one from POST /v1/files (free, with your API key)."),
       start_seconds: z.number().optional().default(0).describe("Where in the video to start, in seconds."),
       end_seconds: z.number().optional().describe("Where to stop, in seconds. Left out, the call watches to the end of the video or 10 minutes on, whichever comes first."),
       frames: z.number().optional().default(24).describe("Sample up to this many pictures across the selection (1 to 48). Use 1 for a JPEG at the start."),
       language: z.string().optional().describe("Language spoken, as a code such as en or pt-BR. Left out, it is recognized."),
+      question: z.string().optional().describe("What you want to know about the video, or have made from it (a summary, notes, feedback, a prompt), in your own words, up to 2,000 characters. The answer comes in data.answer. Up to 20 more questions about the same part are free for an hour."),
       source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
     },
   },

@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
+import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CAPABILITIES } from "./generated-capabilities.js";
@@ -61,21 +62,24 @@ function receipt(headers, credits) {
 // ---------------------------------------------------------------------------
 // HTTP caller: makes requests to the Suprsonic REST API
 // ---------------------------------------------------------------------------
+function missingKeyError() {
+    return {
+        content: [{
+                type: "text",
+                text: "Error: SUPRSONIC_API_KEY is not set and no saved key was found in ~/.config/suprsonic/key.\n" +
+                    "Sign in from any terminal/container with zero copy-paste: npx suprsonic login (or uvx suprsonic login)\n" +
+                    "Or get 25 free credits (no card, MCP snippet prefilled): " +
+                    `${BASE_URL}/get-api-key?lang=mcp&utm_source=mcp-readme&utm_medium=npm&utm_campaign=api_key\n` +
+                    `Need production volume right away? $9 Starter Pack (500 cr): ${BASE_URL}/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=npm | ` +
+                    `Pro ($29/mo, 7-day trial): ${BASE_URL}/app/subscription?plan=pro&sent_by=api_dashboard`,
+            }],
+        isError: true,
+    };
+}
 async function callSuprsonic(capability, params) {
     const apiKey = resolveApiKey();
     if (!apiKey) {
-        return {
-            content: [{
-                    type: "text",
-                    text: "Error: SUPRSONIC_API_KEY is not set and no saved key was found in ~/.config/suprsonic/key.\n" +
-                        "Get 25 free credits (no card, MCP snippet prefilled): " +
-                        `${BASE_URL}/get-api-key?lang=mcp&utm_source=mcp-readme&utm_medium=npm&utm_campaign=api_key\n` +
-                        "Or sign in from any terminal/container with zero copy-paste: uvx suprsonic login\n" +
-                        `Need production volume right away? $9 Starter Pack (500 cr): ${BASE_URL}/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=npm | ` +
-                        `Pro ($29/mo, 7-day trial): ${BASE_URL}/app/subscription?plan=pro&sent_by=api_dashboard`,
-                }],
-            isError: true,
-        };
+        return missingKeyError();
     }
     try {
         const resp = await fetch(`${BASE_URL}/v1/agent`, {
@@ -100,7 +104,8 @@ async function callSuprsonic(capability, params) {
             return toolError(`Error (HTTP ${resp.status}):\n${describe(result.detail)}`);
         }
         if (!resp.ok || !result?.success) {
-            return toolError(`Error:\n${describe(result?.error ?? "Request failed")}`);
+            const zeroNote = resp.status !== 402 && result?.credits_used === 0 ? "\n\n[0 credits charged]" : "";
+            return toolError(`Error:\n${describe(result?.error ?? "Request failed")}${zeroNote}`);
         }
         const text = JSON.stringify(result.data, null, 2);
         const meta = [
@@ -130,11 +135,100 @@ function describe(error) {
 function toolError(text) {
     return { content: [{ type: "text", text }], isError: true };
 }
+async function callZeroCreditEndpoint(method, path, payload, extraHeaders) {
+    const apiKey = resolveApiKey();
+    if (!apiKey)
+        return missingKeyError();
+    try {
+        const headers = {
+            Authorization: `Bearer ${apiKey}`,
+            "User-Agent": `suprsonic-mcp/${VERSION}`,
+            ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
+            ...(extraHeaders ?? {}),
+        };
+        const resp = await fetch(`${BASE_URL}${path}`, {
+            method,
+            headers,
+            body: method === "POST" ? JSON.stringify(payload ?? {}) : undefined,
+        });
+        const body = await resp.text();
+        let parsed;
+        try {
+            parsed = JSON.parse(body);
+        }
+        catch {
+            return toolError(`Error (HTTP ${resp.status}): ${body.slice(0, 500)}`);
+        }
+        if (parsed?.detail !== undefined && parsed.success === undefined) {
+            return toolError(`Error (HTTP ${resp.status}):\n${describe(parsed.detail)}`);
+        }
+        if (!resp.ok || parsed?.success === false) {
+            return toolError(`Error:\n${describe(parsed?.error ?? parsed ?? "Request failed")}`);
+        }
+        const data = parsed?.data !== undefined ? parsed.data : parsed;
+        return {
+            content: [{ type: "text", text: `${JSON.stringify(data, null, 2)}\n\n[0 credits charged]` }],
+        };
+    }
+    catch (err) {
+        return toolError(`Network error: ${err instanceof Error ? err.message : String(err)}`);
+    }
+}
 // ---------------------------------------------------------------------------
 // Server setup
 // ---------------------------------------------------------------------------
 function createServer() {
     const server = new McpServer({ name: "suprsonic", version: VERSION }, { capabilities: { logging: {} } });
+    // Zero-credit operational tools for verifiable onboarding, preflight validation, and billing-on-success audit.
+    server.registerTool("suprsonic_account", {
+        title: "Check Suprsonic Account & Billing Proof",
+        description: "Check live credits, prepaid USD balance, welcome-credit confirmation status, per-account 30-day billing-on-success proof (0 credits charged on failures), and 1-click top-up URL when low. Always costs 0 credits.",
+        inputSchema: {
+            need: z.number().int().positive().optional().describe("Optional total credits needed for an upcoming batch to see whether your balance covers it and the single pack that finishes it."),
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    }, async (args) => {
+        const qs = typeof args?.need === "number" ? `?need=${args.need}` : "";
+        return callZeroCreditEndpoint("GET", `/v1/account${qs}`);
+    });
+    server.registerTool("suprsonic_validate", {
+        title: "Validate Request & Quote Spend (0 Credits)",
+        description: "Validate any Suprsonic capability request, catch misspelled fields or invalid URLs, and quote credit/USD cost against optional spending limits before spending credits. Always costs 0 credits.",
+        inputSchema: {
+            capability: z.string().min(1).describe("Capability name (e.g. video-download, search, scrape, transcribe, emails)."),
+            params: z.record(z.string(), z.unknown()).optional().describe("Parameters to validate for that capability."),
+            max_credits: z.number().int().nonnegative().optional().describe("Optional per-call maximum credits cap (X-Suprsonic-Max-Credits)."),
+            max_cost_usd: z.number().nonnegative().optional().describe("Optional per-call maximum prepaid USD cap (X-Suprsonic-Max-Cost-Usd)."),
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    }, async (args) => {
+        const extra = {};
+        if (typeof args.max_credits === "number")
+            extra["X-Suprsonic-Max-Credits"] = String(args.max_credits);
+        if (typeof args.max_cost_usd === "number")
+            extra["X-Suprsonic-Max-Cost-Usd"] = String(args.max_cost_usd);
+        return callZeroCreditEndpoint("POST", "/v1/agent/validate", { capability: args.capability, params: args.params ?? {} }, extra);
+    });
+    server.registerTool("suprsonic_usage", {
+        title: "Audit Usage & Delivered Charges (0 Credits)",
+        description: "Read itemized API calls, credits charged, failed calls (0 credits charged), refunds, and live balance for programmatic billing-on-success verification. Always costs 0 credits.",
+        inputSchema: {
+            days: z.number().int().min(1).max(90).optional().describe("Number of days to inspect (default 30, max 90)."),
+            endpoint: z.string().optional().describe("Optional endpoint filter."),
+            limit: z.number().int().min(1).max(100).optional().describe("Maximum recent calls to include (default 20)."),
+        },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    }, async (args) => {
+        const params = new URLSearchParams();
+        if (typeof args?.days === "number")
+            params.set("days", String(args.days));
+        if (args?.endpoint)
+            params.set("endpoint", args.endpoint);
+        if (typeof args?.limit === "number")
+            params.set("limit", String(args.limit));
+        const qs = params.toString();
+        return callZeroCreditEndpoint("GET", `/v1/usage${qs ? `?${qs}` : ""}`);
+    });
     // Register each capability as an MCP tool (from generated definitions). The annotations tell clients what a call
     // does (Claude runs a read-only tool without asking; sms and code-execute are not read-only).
     for (const cap of CAPABILITIES) {

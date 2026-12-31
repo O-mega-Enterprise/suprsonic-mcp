@@ -13,8 +13,24 @@ Connect to the hosted server, nothing to install:
 Or run the server on your own machine:
 
 ```bash
+# Zero copy-paste sign-in (saves your key to ~/.config/suprsonic/key, 25 free credits, no card)
+npx suprsonic login
+npx -y suprsonic-mcp
+```
+
+Or pass an explicit key:
+
+```bash
 SUPRSONIC_API_KEY=omk_your_key npx -y suprsonic-mcp
 ```
+
+### Zero-Credit Verification & Billing-on-Success Proof
+
+Every `suprsonic-mcp` connection includes three read-only operational tools that always cost **0 credits**:
+
+- **`suprsonic_account`** (`GET /v1/account`): live credit balance, prepaid USD balance, welcome-credit confirmation status, per-account 30-day billing-on-success proof (`calls_succeeded`, `calls_failed`, `failed_credits_charged: 0`), and a 1-click checkout link when running low.
+- **`suprsonic_validate`** (`POST /v1/agent/validate`): check any capability payload and optional `max_credits` / `max_cost_usd` spend cap before spending credits.
+- **`suprsonic_usage`** (`GET /v1/usage`): audit itemized deliveries, failed calls (`0 credits charged`), and refunds programmatically.
 
 Get your API key (25 free credits, no card) at [suprsonic.ai/get-api-key](https://suprsonic.ai/get-api-key?utm_source=mcp-readme&utm_medium=github&utm_campaign=api_key) or test live calls with zero login in the [Interactive API Playground](https://suprsonic.ai/playground?utm_source=mcp-readme&utm_medium=github). For downloads, video analysis and transcription, buy [500 credits for $9](https://suprsonic.ai/get-api-key?buy_pack=starter_500&utm_source=mcp-readme&utm_medium=github&utm_campaign=pack) once. Credits are valid for 12 months. At three credits per successful download, that covers 166 downloads. See [all credit packs](https://suprsonic.ai/plans) for larger jobs.
 

@@ -81,3 +81,75 @@ test("the installed server relays the refill for the job that ran", async t => {
     assert.ok(!text.includes(dollars) && !text.includes("trial"));
   }
 });
+
+test("zero-credit operational tools expose account billing proof, preflight validate, and usage audit", async t => {
+  const seen = [];
+  const api = createServer(async (req, res) => {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    seen.push({ method: req.method, url: req.url, headers: req.headers, body: body ? JSON.parse(body) : null });
+    res.writeHead(200, { "content-type": "application/json" });
+    if (req.url?.startsWith("/v1/account")) {
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          email: "dev@example.com",
+          plan: "Free",
+          credits: 4,
+          balance_usd: 0,
+          billing_proof: { window_days: 30, calls_succeeded: 12, calls_failed: 3, credits_charged: 21, failed_credits_charged: 0 },
+          topup_url: credits,
+        },
+        credits_used: 0,
+      }));
+      return;
+    }
+    if (req.url === "/v1/agent/validate") {
+      res.end(JSON.stringify({
+        success: true,
+        data: { valid: true, funding: { status: "covered", estimated_credits: 3 } },
+        credits_used: 0,
+      }));
+      return;
+    }
+    if (req.url?.startsWith("/v1/usage")) {
+      res.end(JSON.stringify({
+        success: true,
+        data: { summary: { calls_succeeded: 12, calls_failed: 3, credits_charged: 21, failed_credits_charged: 0 }, balance: { credits: 4 } },
+        credits_used: 0,
+      }));
+      return;
+    }
+    res.end(JSON.stringify({ success: false, error: { title: "not found" } }));
+  });
+  api.listen(0, "127.0.0.1");
+  await once(api, "listening");
+  t.after(() => api.close());
+
+  const client = new Client({ name: "test-ops", version: "1" });
+  t.after(() => client.close());
+  await client.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: [fileURLToPath(new URL("../dist/index.js", import.meta.url))],
+    env: { SUPRSONIC_API_KEY: "omk_test", SUPRSONIC_BASE_URL: `http://127.0.0.1:${api.address().port}` },
+  }));
+
+  const acct = await client.callTool({ name: "suprsonic_account", arguments: { need: 500 } });
+  assert.equal(Boolean(acct.isError), false);
+  assert.ok(acct.content[0].text.includes('"failed_credits_charged": 0'));
+  assert.ok(acct.content[0].text.includes(credits));
+  assert.ok(acct.content[0].text.includes("[0 credits charged]"));
+
+  const val = await client.callTool({
+    name: "suprsonic_validate",
+    arguments: { capability: "video-download", params: { url: "https://youtu.be/abc" }, max_credits: 5 },
+  });
+  assert.equal(Boolean(val.isError), false);
+  assert.ok(val.content[0].text.includes('"status": "covered"'));
+  assert.equal(seen[1].headers["x-suprsonic-max-credits"], "5");
+
+  const usage = await client.callTool({ name: "suprsonic_usage", arguments: { days: 14, limit: 5 } });
+  assert.equal(Boolean(usage.isError), false);
+  assert.ok(usage.content[0].text.includes('"calls_failed": 3'));
+  assert.ok(seen[2].url.includes("days=14") && seen[2].url.includes("limit=5"));
+});

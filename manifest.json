@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "suprsonic-mcp",
-  "version": "0.3.11",
+  "version": "0.3.13",
   "display_name": "Suprsonic",
   "description": "Gives any AI agent dozens of capabilities through one connection. Search, scrape, enrich profiles, find emails, generate images, TTS, STT, messaging, and more.",
   "long_description": "Suprsonic is a unified agent API. One API key gives your AI agent dozens of capabilities, among them web search, scraping, screenshots, profile and company enrichment, email finding and verification, image and sound generation, text-to-speech, transcription, messaging, document and invoice extraction, file conversion, code execution and deep research. Zero provider signups, zero OAuth.",
@@ -35,11 +35,11 @@
   "tools": [
     {
       "name": "search",
-      "description": "Search the web with SERP, AI synthesis, or both."
+      "description": "Live Google web, News, Scholar, Shopping, and Maps search (SERP or cited AI synthesis)."
     },
     {
       "name": "scrape",
-      "description": "Extract content from any URL as Markdown or HTML."
+      "description": "Scrape any webpage (including JavaScript and anti-bot pages) into clean LLM-ready Markdown or HTML."
     },
     {
       "name": "profiles",
@@ -55,11 +55,11 @@
     },
     {
       "name": "images",
-      "description": "Generate images from text prompts."
+      "description": "Generate studio-quality images, product visuals, hero art, and illustrations from text prompts."
     },
     {
       "name": "tts",
-      "description": "Convert text to speech audio."
+      "description": "Generate lifelike spoken voiceovers and narration (text-to-speech MP3 or linear16 PCM)."
     },
     {
       "name": "stt",
@@ -83,7 +83,7 @@
     },
     {
       "name": "email-verify",
-      "description": "Check whether an email address takes mail, or is disposable."
+      "description": "Verify email deliverability in real time (MX, SMTP mailbox check, disposable and catch-all detection)."
     },
     {
       "name": "phone-verify",
@@ -123,7 +123,7 @@
     },
     {
       "name": "research",
-      "description": "Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report."
+      "description": "Multi-step live web research: search, scrape, enrich entities, and synthesize into a cited report."
     },
     {
       "name": "video-info",

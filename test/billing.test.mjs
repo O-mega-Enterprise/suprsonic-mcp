@@ -89,6 +89,21 @@ test("zero-credit operational tools expose account billing proof, preflight vali
     for await (const chunk of req) body += chunk;
     seen.push({ method: req.method, url: req.url, headers: req.headers, body: body ? JSON.parse(body) : null });
     res.writeHead(200, { "content-type": "application/json" });
+    if (req.url?.startsWith("/v1/account/topup")) {
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          plan: "Free",
+          credits: 20,
+          recommended: "starter_500",
+          checkout_url: credits,
+          selected_offer: { id: "starter_500", alias: "starter", credits: 500, price_usd: 9, url: credits },
+          offers: [{ id: "starter_500", alias: "starter", credits: 500, price_usd: 9, url: credits }, { id: "other", url: "private-alternative" }],
+        },
+        credits_used: 0,
+      }));
+      return;
+    }
     if (req.url?.startsWith("/v1/account")) {
       res.end(JSON.stringify({
         success: true,
@@ -152,4 +167,15 @@ test("zero-credit operational tools expose account billing proof, preflight vali
   assert.equal(Boolean(usage.isError), false);
   assert.ok(usage.content[0].text.includes('"calls_failed": 3'));
   assert.ok(seen[2].url.includes("days=14") && seen[2].url.includes("limit=5"));
+
+  const usageDefault = await client.callTool({ name: "suprsonic_usage", arguments: {} });
+  assert.equal(Boolean(usageDefault.isError), false);
+  assert.ok(seen[3].url.includes("days=7"));
+
+  const topup = await client.callTool({ name: "suprsonic_topup", arguments: { pack: "starter" } });
+  assert.equal(Boolean(topup.isError), false);
+  assert.equal(topup.content[0].text.split(credits).length, 2);
+  assert.doesNotMatch(topup.content[0].text, /private-alternative/);
+  assert.match(topup.content[0].text, /"price_usd": 9/);
+  assert.ok(seen[4].url.includes("/v1/account/topup?source=mcp-topup&pack=starter"));
 });

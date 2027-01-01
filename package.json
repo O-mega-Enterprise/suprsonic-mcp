@@ -1,6 +1,6 @@
 {
   "name": "suprsonic-mcp",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "mcpName": "io.github.O-mega-Enterprise/suprsonic-mcp",
   "description": "Suprsonic MCP server: 28 unified AI agent tools plus 0-credit account, request validation, and billing-on-success audit tools on one API key.",
   "license": "MIT",

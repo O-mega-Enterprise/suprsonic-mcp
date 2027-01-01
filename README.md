@@ -26,9 +26,10 @@ SUPRSONIC_API_KEY=omk_your_key npx -y suprsonic-mcp
 
 ### Zero-Credit Verification & Billing-on-Success Proof
 
-Every `suprsonic-mcp` connection includes three read-only operational tools that always cost **0 credits**:
+Every `suprsonic-mcp` connection includes read-only tools that always cost **0 credits**:
 
 - **`suprsonic_account`** (`GET /v1/account`): live credit balance, prepaid USD balance, welcome-credit confirmation status, per-account 30-day billing-on-success proof (`calls_succeeded`, `calls_failed`, `failed_credits_charged: 0`), and a 1-click checkout link when running low.
+- **`suprsonic_topup`** (`GET /v1/account/topup`) lets you review the price and get a private Stripe link for your account. Ask “Show me the Developer pack checkout” or pass `{"pack":"dev"}`. You confirm in Stripe and keep using the same key.
 - **`suprsonic_validate`** (`POST /v1/agent/validate`): check any capability payload and optional `max_credits` / `max_cost_usd` spend cap before spending credits.
 - **`suprsonic_usage`** (`GET /v1/usage`): audit itemized deliveries, failed calls (`0 credits charged`), and refunds programmatically.
 
@@ -188,19 +189,19 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 <!-- BEGIN GENERATED: tools (scripts/generate_capability_artifacts.py, from apps/shared/data/unified-apis.json; edit the registry, never this table) -->
 | Tool | What it does | Credits |
 |------|-------------|---------|
-| search | Search the web with SERP, AI synthesis, or both | 1-3 |
-| scrape | Extract content from any URL as Markdown or HTML | 1-5 |
+| search | Live Google web, News, Scholar, Shopping, and Maps search (SERP or cited AI synthesis) | 1-3 |
+| scrape | Scrape any webpage (including JavaScript and anti-bot pages) into clean LLM-ready Markdown or HTML | 1-5 |
 | profiles | Find and enrich professional profiles | 3 |
 | emails | Find professional email addresses | 2 |
 | phones | Find a person's direct phone numbers | 29 |
-| images | Generate images from text prompts | 1-5 |
-| tts | Convert text to speech audio | 2 |
+| images | Generate studio-quality images, product visuals, hero art, and illustrations from text prompts | 1-5 |
+| tts | Generate lifelike spoken voiceovers and narration (text-to-speech MP3 or linear16 PCM) | 2 |
 | stt | Transcribe audio, or a video from its link, to text with a time for every word | 2+ |
 | sound-generate | Generate sound effects and short music tracks from text prompts (NOT speech: use tts for spoken voice) | 4 |
 | sms | Send SMS or WhatsApp messages. Default channel is SMS (reliable delivery). WhatsApp goes only to a number linked to your own account. | 1 |
 | documents | Extract structured data from URLs or content | 3 |
 | companies | Enrich company data by domain | 3 |
-| email-verify | Check whether an email address takes mail, or is disposable | 1 |
+| email-verify | Verify email deliverability in real time (MX, SMTP mailbox check, disposable and catch-all detection) | 1 |
 | phone-verify | Check whether a phone number is valid and in service, its line type and carrier | 3 |
 | transcribe | Transcribe audio, a video file or a video from its link, with speaker diarization and timestamps | 3+ |
 | invoice-parse | Extract structured data from invoices and receipts | 3 |
@@ -210,7 +211,7 @@ A call costs credits only when it succeeds. Where a range is shown, the mode you
 | screenshot | Capture a rendered screenshot of any webpage | 1 |
 | code-execute | Execute code in a secure sandbox with pre-configured environments | 2 |
 | site-intel | Get comprehensive domain intelligence: WHOIS, DNS, SSL, tech stack, email security, hosting | 1-2 |
-| research | Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report | 10-35 |
+| research | Multi-step live web research: search, scrape, enrich entities, and synthesize into a cited report | 10-35 |
 | video-info | Get one video's details, formats and captions (YouTube, TikTok), or the videos of a whole channel, playlist or account | 1 |
 | video-download | Download video from any URL and return a temporary download link | 2-3 |
 | video-watch | Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said | 5 |

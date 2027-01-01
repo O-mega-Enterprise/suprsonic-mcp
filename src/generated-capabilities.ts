@@ -16,7 +16,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "search",
     title: "Web Search",
-    description: "Search the web with SERP, AI synthesis, or both. Returns, by mode: serp Google's organic results (title, url, snippet, position, date, sitelinks) with People also ask, related searches, answer box, top stories and knowledge graph; ai a written answer citing its URLs; deep both. Vertical news, scholar or shopping: Google News (date, publisher), Scholar papers (year, citations, PDF link) or Shopping products (store, price, rating); maps: Google Maps places, 20 a page (address, coordinates, rating, phone, website, hours, place_id, data_id, cid), paged with ll; reviews: one place's reviews, 20 a page (rating, date, text, owner's response), paged with next_page_token. Use for current facts, news and finding pages. To read one page in full use scrape; for a report built from many sources use research. Cost: serp 1 credit, ai 2 credits, deep 3 credits, charged only when a call succeeds. Options change it: vertical \"maps\" +1. From a prepaid balance: serp $3, ai $15, deep $18 per 1,000 calls.",
+    description: "Live Google web, News, Scholar, Shopping, and Maps search (SERP or cited AI synthesis). Returns, by mode: serp Google's organic results (title, url, snippet, position, date, sitelinks) with People also ask, related searches, answer box, top stories and knowledge graph; ai a written answer citing its URLs; deep both. Vertical news, scholar or shopping: Google News (date, publisher), Scholar papers (year, citations, PDF link) or Shopping products (store, price, rating); maps: Google Maps places, 20 a page (address, coordinates, rating, phone, website, hours, place_id, data_id, cid), paged with ll; reviews: one place's reviews, 20 a page (rating, date, text, owner's response), paged with next_page_token. Use for live web research, news, and finding pages. To read one page use scrape; for a multi-source report use research. Cost: serp 1 credit, ai 2 credits, deep 3 credits, charged only when a call succeeds. Options change it: vertical \"maps\" +1. From a prepaid balance: serp $3, ai $15, deep $18 per 1,000 calls.",
     annotations: {"title": "Web Search", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       query: z.string().describe("The search query. For vertical reviews, the place: its place_id, data_id or cid, as a maps search returns them."),
@@ -36,7 +36,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "scrape",
     title: "Scrape",
-    description: "Extract content from any URL as Markdown or HTML. Returns the page's content in the chosen format (Markdown by default) with its title, description and links, and when the page was read (metadata.read_at). Use when you have a URL and need what the page says. Start with fast; use standard for pages that need JavaScript and thorough only for sites that block scrapers. To pull specific fields into JSON use documents; to see the page as an image use screenshot. Cost: fast 1 credit, standard 2 credits, thorough 5 credits, charged only when a call succeeds. From a prepaid balance: fast $1 (standard's $5 for a page that only reads once rendered), standard $5, thorough $25 per 1,000 calls.",
+    description: "Scrape any webpage (including JavaScript and anti-bot pages) into clean LLM-ready Markdown or HTML. Returns the page's content in the chosen format (Markdown by default) with its title, description and links, and when the page was read (metadata.read_at). Use when you have a URL and need its full live content as Markdown (docs, changelogs, pricing, competitor pages). Start with fast; use standard for pages that need JavaScript and thorough only for sites that block scrapers. To pull specific fields into JSON use documents; to see the page as an image use screenshot. Cost: fast 1 credit, standard 2 credits, thorough 5 credits, charged only when a call succeeds. From a prepaid balance: fast $1 (standard's $5 for a page that only reads once rendered), standard $5, thorough $25 per 1,000 calls.",
     annotations: {"title": "Scrape", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       url: z.string().describe("URL to scrape."),
@@ -91,7 +91,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "images",
     title: "Image Generation",
-    description: "Generate images from text prompts. Returns a hosted URL of the image and the same image as base64 (b64_json), with its content_type (image/png or image/jpeg, as the bytes are), the aspect ratio and the size used. Use to create a new picture from a description. To cut the background out of an existing image use bg-remove; to capture a web page use screenshot. Cost: 512px 1 credit, 1K 2 credits, 2K 3 credits, 4K 5 credits, charged only when a call succeeds.",
+    description: "Generate studio-quality images, product visuals, hero art, and illustrations from text prompts. Returns a hosted URL of the image and the same image as base64 (b64_json), with its content_type (image/png or image/jpeg, as the bytes are), the aspect ratio and the size used. Use to create marketing visuals, hero images, product shots, thumbnails, or custom illustrations from a description. To cut the background out of an existing image use bg-remove; to capture a web page use screenshot. Cost: 512px 1 credit, 1K 2 credits, 2K 3 credits, 4K 5 credits, charged only when a call succeeds.",
     annotations: {"title": "Image Generation", "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false},
     inputSchema: {
       prompt: z.string().describe("Image description."),
@@ -102,7 +102,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "tts",
     title: "Text-to-Speech",
-    description: "Convert text to speech audio. Returns the speech as base64 audio (MP3, or raw 16-bit mono PCM with encoding linear16) with its format, sample rate and bit rate and the voice used. Use for spoken voice or narration, up to 2,000 characters a call; a voice agent asks for encoding linear16 to play the audio as it is. For sound effects or music use sound-generate. Cost: 2 credits, charged only when a call succeeds.",
+    description: "Generate lifelike spoken voiceovers and narration (text-to-speech MP3 or linear16 PCM). Returns the speech as base64 audio (MP3, or raw 16-bit mono PCM with encoding linear16) with its format, sample rate and bit rate and the voice used. Use for spoken voiceovers, narration, podcasts, explainers, or voice-agent audio up to 2,000 characters a call; a voice agent asks for encoding linear16 to play the audio as it is. For sound effects or music use sound-generate. Cost: 2 credits, charged only when a call succeeds.",
     annotations: {"title": "Text-to-Speech", "readOnlyHint": true, "openWorldHint": false, "destructiveHint": false},
     inputSchema: {
       text: z.string().describe("Text to convert (max 2000 chars)."),
@@ -172,7 +172,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "email-verify",
     title: "Email Verification",
-    description: "Check whether an email address takes mail, or is disposable. Returns the status (valid, invalid, unknown when the mailbox is neither confirmed nor rejected, or do_not_mail for a throwaway provider) with a sub-status, whether it is a free mailbox, and the domain's mail servers and provider. Use before emailing an address you were given or found. To find an address from a person's name use emails. Cost: 1 credit, charged only when a call succeeds. From a prepaid balance: $6 per 1,000 calls.",
+    description: "Verify email deliverability in real time (MX, SMTP mailbox check, disposable and catch-all detection). Returns the status (valid, invalid, unknown when the mailbox is neither confirmed nor rejected, or do_not_mail for a throwaway provider) with a sub-status, whether it is a free mailbox, and the domain's mail servers and provider. Use to validate leads and prevent bounces before emailing an address you were given or found. To find an address from a person's name use emails. Cost: 1 credit, charged only when a call succeeds. From a prepaid balance: $6 per 1,000 calls.",
     annotations: {"title": "Email Verification", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       email: z.string().describe("Email to verify."),
@@ -282,7 +282,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "research",
     title: "Deep Research",
-    description: "Multi-step deep research: search, scrape, enrich entities, and synthesize into a cited report. Returns a report (title, summary, sections, key findings, confidence) with numbered sources and the people and companies it found, enriched. Use for a question that needs many sources and a synthesized, cited answer. It takes far longer and costs more than search, which suits a quick fact. Cost: standard 10 credits, deep 20 credits, comprehensive 35 credits, charged only when a call succeeds. Options change it: include_analysis true +5, academic in source_types +2, enrich_entities false -3, synthesis false -5.",
+    description: "Multi-step live web research: search, scrape, enrich entities, and synthesize into a cited report. Returns a report (title, summary, sections, key findings, confidence) with numbered sources and the people and companies it found, enriched. Use for market, competitor, or due-diligence research that needs many live sources and a synthesized, cited report. It takes longer than search, which suits a quick fact. Cost: standard 10 credits, deep 20 credits, comprehensive 35 credits, charged only when a call succeeds. Options change it: include_analysis true +5, academic in source_types +2, enrich_entities false -3, synthesis false -5.",
     annotations: {"title": "Deep Research", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       query: z.string().describe("The research question or objective."),
@@ -325,7 +325,7 @@ export const CAPABILITIES: CapabilityDef[] = [
   {
     name: "video-watch",
     title: "Video Watch",
-    description: "Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said. With question, get answer and moments. Includes timestamped contact sheets, visual notes (shown) and timed transcript. Download frames_url within one hour. frames_format is jpg for one still or zip for multiple JPEGs with timestamps.json. For one from a ZIP use frame_files (file, seconds, offset, length) to request its byte range. MCP also shows the sheets. Continue after 10 minutes at next_start_seconds. For status processing, repeat after retry_after_seconds for free. Use for video questions, summaries, stills or on-screen text. For speech alone use transcribe. For the file use video-download. Set frame_times to [1, 4.25, 12] for three stills or frames to 1 for a JPEG at start_seconds. Cost: 5 credits, charged only when a call succeeds.",
+    description: "Watch a video from its link and answer a question about it: time-stamped pictures of what is shown and a time-stamped transcript of what is said. With question, get answer and moments. Includes contact sheets, visual notes (shown) and timed transcript. MCP shows the sheets. Download frames_url within one hour. frames_format is jpg for one still or zip for multiple JPEGs with timestamps.json. Use frame_files (file, seconds, offset, length) for byte ranges. Continue at next_start_seconds. For status processing, retry free after retry_after_seconds. Each paid part includes follow-ups for one hour. See follow_up for its bounds, remaining count and expiry. Set included_only to true to avoid a new charge. Use for video questions, summaries, stills or on-screen text. For speech alone use transcribe. For the file use video-download. Set frame_times to [1, 4.25, 12] for three stills or frames to 1 for a JPEG at start_seconds. Cost: 5 credits, charged only when a call succeeds.",
     annotations: {"title": "Video Watch", "readOnlyHint": true, "openWorldHint": true, "destructiveHint": false},
     inputSchema: {
       url: z.string().describe("URL of the video or post containing a video. A file of your own gets one from POST /v1/files (free, with your API key)."),
@@ -336,6 +336,7 @@ export const CAPABILITIES: CapabilityDef[] = [
       question: z.string().optional().describe("What you want to know about the video, or have made from it (a summary, notes, feedback, a prompt), in your own words, up to 2,000 characters. The answer comes in data.answer. Up to 20 more questions about the same part are free for an hour."),
       source_job_id: z.string().optional().describe("When status is processing, send the returned source_job_id with the same inputs after retry_after_seconds to follow that download, including a failure. Omit on the first call."),
       frame_times: z.array(z.number()).optional().describe("Choose 1 to 48 absolute times in seconds, up to three decimals. Overrides frames. Each must be at or after start_seconds (default 0), before end_seconds and less than 600 seconds from the start. Returns the first frame at or after each time, in playback order."),
+      included_only: z.boolean().optional().describe("Use only an exact replay or a remaining follow-up within one paid part in the same language. If unavailable, return an error without charging."),
     },
   },
   {

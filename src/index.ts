@@ -147,9 +147,13 @@ function toolError(text: string): CallToolResult {
 async function callZeroCreditEndpoint(
   method: "GET" | "POST",
   path: string,
-  payload?: Record<string, unknown>,
-  extraHeaders?: Record<string, string>,
+  options: {
+    payload?: Record<string, unknown>;
+    extraHeaders?: Record<string, string>;
+    present?: (data: Record<string, any>) => Record<string, unknown> | null;
+  } = {},
 ): Promise<CallToolResult> {
+  const { payload, extraHeaders, present } = options;
   const apiKey = resolveApiKey();
   if (!apiKey) return missingKeyError();
   try {
@@ -178,8 +182,10 @@ async function callZeroCreditEndpoint(
       return toolError(`Error:\n${describe(parsed?.error ?? parsed ?? "Request failed")}`);
     }
     const data = parsed?.data !== undefined ? parsed.data : parsed;
+    const result = present ? present(data ?? {}) : data;
+    if (present && !result) return toolError("Checkout unavailable");
     return {
-      content: [{ type: "text", text: `${JSON.stringify(data, null, 2)}\n\n[0 credits charged]` }],
+      content: [{ type: "text", text: `${JSON.stringify(result, null, 2)}\n\n[0 credits charged]` }],
     };
   } catch (err) {
     return toolError(`Network error: ${err instanceof Error ? err.message : String(err)}`);
@@ -202,7 +208,7 @@ function createServer(): McpServer {
     {
       title: "Check Suprsonic Account & Billing Proof",
       description:
-        "Check live credits, prepaid USD balance, welcome-credit confirmation status, per-account 30-day billing-on-success proof (0 credits charged on failures), and 1-click top-up URL when low. Always costs 0 credits.",
+        "Check live credits, prepaid USD balance, welcome-credit confirmation status, per-account 30-day billing-on-success proof (0 credits charged on failures), and 1-click signed Stripe top-up URL. Always costs 0 credits.",
       inputSchema: {
         need: z.number().int().positive().optional().describe("Optional total credits needed for an upcoming batch to see whether your balance covers it and the single pack that finishes it."),
       } as any,
@@ -211,6 +217,36 @@ function createServer(): McpServer {
     async (args: any): Promise<CallToolResult> => {
       const qs = typeof args?.need === "number" ? `?need=${args.need}` : "";
       return callZeroCreditEndpoint("GET", `/v1/account${qs}`);
+    },
+  );
+
+  server.registerTool(
+    "suprsonic_topup",
+    {
+      title: "Review a Suprsonic top-up (0 credits)",
+      description:
+        "Get a private Stripe checkout link for the selected pack, prepaid balance or eligible trial. No purchase is made. Show the account owner the selected price, validity and any card requirement and monthly renewal before the link. Leave confirmation to them. For another payer use a separate funding request.",
+      inputSchema: {
+        pack: z
+          .string()
+          .optional()
+          .describe("Optional pack alias or ID: starter, dev, pro, growth, annual, balance, balance100, or trial."),
+      } as any,
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async (args: any): Promise<CallToolResult> => {
+      const params = new URLSearchParams({ source: "mcp-topup" });
+      if (typeof args?.pack === "string" && args.pack.trim()) {
+        params.set("pack", args.pack.trim());
+      }
+      return callZeroCreditEndpoint("GET", `/v1/account/topup?${params}`, {
+        present: ({ plan, credits, balance_usd, selected_offer, checkout_url, funding_request }) => {
+          // Keep unrelated signed links and account history out of the conversation.
+          if (!selected_offer?.url || selected_offer.url !== checkout_url) return null;
+          const { url, ...terms } = selected_offer;
+          return { plan, credits, balance_usd, selected_offer: terms, checkout_url: url, funding_request };
+        },
+      });
     },
   );
 
@@ -235,8 +271,7 @@ function createServer(): McpServer {
       return callZeroCreditEndpoint(
         "POST",
         "/v1/agent/validate",
-        { capability: args.capability, params: args.params ?? {} },
-        extra,
+        { payload: { capability: args.capability, params: args.params ?? {} }, extraHeaders: extra },
       );
     },
   );
@@ -246,9 +281,9 @@ function createServer(): McpServer {
     {
       title: "Audit Usage & Delivered Charges (0 Credits)",
       description:
-        "Read itemized API calls, credits charged, failed calls (0 credits charged), refunds, and live balance for programmatic billing-on-success verification. Always costs 0 credits.",
+        "Read itemized API calls, credits charged, failed calls (0 credits charged), refunds, and live balance for programmatic billing-on-success verification. Defaults to 7 days (included on all plans; up to 30d on Max). Always costs 0 credits.",
       inputSchema: {
-        days: z.number().int().min(1).max(90).optional().describe("Number of days to inspect (default 30, max 90)."),
+        days: z.number().int().min(1).max(90).optional().describe("Number of days to inspect (default 7 on all plans; up to 30 on Max)."),
         endpoint: z.string().optional().describe("Optional endpoint filter."),
         limit: z.number().int().min(1).max(100).optional().describe("Maximum recent calls to include (default 20)."),
       } as any,
@@ -256,7 +291,7 @@ function createServer(): McpServer {
     },
     async (args: any): Promise<CallToolResult> => {
       const params = new URLSearchParams();
-      if (typeof args?.days === "number") params.set("days", String(args.days));
+      params.set("days", String(typeof args?.days === "number" ? args.days : 7));
       if (args?.endpoint) params.set("endpoint", args.endpoint);
       if (typeof args?.limit === "number") params.set("limit", String(args.limit));
       const qs = params.toString();
